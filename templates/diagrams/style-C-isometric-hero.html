@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>样式 C 可选母版：微 2.5D 等轴测彩印门面总图（仅限 1～2 张彩印/述标图）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #FFFFFF;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", Arial, sans-serif;
+    width: 1360px;
+    padding: 20px 24px 18px 24px;
+    color: #0F172A;
+  }
+  .hdr {
+    border-bottom: 3px solid #0B3D6B;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .hdr h1 { font-size: 22px; font-weight: 700; color: #0B3D6B; }
+  .hdr span { font-size: 13px; font-weight: 600; color: #B45309; }
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <h1>全栈信创叠层空间总体架构（彩印门面 / 述标大屏选配母版）</h1>
+    <span>适合 1～2 张彩印精装门面总图 · 水平标注保可读性 · 黑白复印标书请改用样式 A</span>
+  </div>
+  <svg width="1312" height="690" viewBox="0 0 1312 690" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bgGlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#EFF6FF"/></linearGradient>
+      <linearGradient id="slabTop1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E3A5F"/><stop offset="100%" stop-color="#0F2540"/></linearGradient>
+      <linearGradient id="slabTop2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+      <linearGradient id="slabTop3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0D9488"/><stop offset="100%" stop-color="#0F766E"/></linearGradient>
+      <linearGradient id="slabTop4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E0F2FE"/><stop offset="100%" stop-color="#BAE6FD"/></linearGradient>
+      <linearGradient id="slabTop5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF7ED"/><stop offset="100%" stop-color="#FED7AA"/></linearGradient>
+      <filter id="dropShadow" x="-10%" y="-10%" width="125%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.14"/></filter>
+    </defs>
+    <rect x="0" y="6" width="820" height="670" rx="8" fill="url(#bgGlow)" stroke="#CBD5E1" stroke-width="1.2"/>
+    <line x1="250" y1="125" x2="250" y2="575" stroke="#2563EB" stroke-width="2" stroke-dasharray="5 4" opacity="0.55"/>
+    <line x1="410" y1="125" x2="410" y2="575" stroke="#0D9488" stroke-width="2" stroke-dasharray="5 4" opacity="0.55"/>
+    <line x1="570" y1="125" x2="570" y2="575" stroke="#D97706" stroke-width="2" stroke-dasharray="5 4" opacity="0.55"/>
+    <g transform="translate(410, 565)" filter="url(#dropShadow)">
+      <polygon points="0,-78 330,0 0,78 -330,0" fill="url(#slabTop1)"/>
+      <polygon points="-330,0 0,78 0,96 -330,18" fill="#0A192F"/>
+      <polygon points="330,0 0,78 0,96 330,18" fill="#162E4E"/>
+      <g transform="translate(-165,-6)"><polygon points="0,-16 54,-3 0,10 -54,-3" fill="#3B82F6"/><polygon points="-54,-3 0,10 0,24 -54,11" fill="#1D4ED8"/><polygon points="54,-3 0,10 0,24 54,11" fill="#2563EB"/><text x="0" y="1" text-anchor="middle" fill="#FFF" font-size="11.5" font-weight="700">国产芯片</text></g>
+      <g transform="translate(-55,19)"><polygon points="0,-16 54,-3 0,10 -54,-3" fill="#3B82F6"/><polygon points="-54,-3 0,10 0,24 -54,11" fill="#1D4ED8"/><polygon points="54,-3 0,10 0,24 54,11" fill="#2563EB"/><text x="0" y="1" text-anchor="middle" fill="#FFF" font-size="11.5" font-weight="700">麒麟/统信</text></g>
+      <g transform="translate(55,-6)"><polygon points="0,-16 54,-3 0,10 -54,-3" fill="#0EA5E9"/><polygon points="-54,-3 0,10 0,24 -54,11" fill="#0369A1"/><polygon points="54,-3 0,10 0,24 54,11" fill="#0284C7"/><text x="0" y="1" text-anchor="middle" fill="#FFF" font-size="11.5" font-weight="700">国产中间件</text></g>
+      <g transform="translate(165,19)"><polygon points="0,-16 54,-3 0,10 -54,-3" fill="#F59E0B"/><polygon points="-54,-3 0,10 0,24 -54,11" fill="#B45309"/><polygon points="54,-3 0,10 0,24 54,11" fill="#D97706"/><text x="0" y="1" text-anchor="middle" fill="#FFF" font-size="11.5" font-weight="700">云密码池</text></g>
+    </g>
+    <g transform="translate(410, 445)" filter="url(#dropShadow)">
+      <polygon points="0,-72 305,0 0,72 -305,0" fill="url(#slabTop4)" stroke="#0284C7" stroke-width="1.5"/>
+      <polygon points="-305,0 0,72 0,86 -305,14" fill="#0369A1"/><polygon points="305,0 0,72 0,86 305,14" fill="#0284C7"/>
+      <g transform="translate(-122,-4)"><polygon points="0,-19 82,0 0,19 -82,0" fill="#0B3D6B"/><polygon points="-82,0 0,19 0,32 -82,13" fill="#072848"/><polygon points="82,0 0,19 0,32 82,13" fill="#124D82"/><text x="0" y="4" text-anchor="middle" fill="#FFF" font-size="12" font-weight="700">国产关系库</text></g>
+      <g transform="translate(122,-4)"><polygon points="0,-19 82,0 0,19 -82,0" fill="#C2410C"/><polygon points="-82,0 0,19 0,32 -82,13" fill="#9A3412"/><polygon points="82,0 0,19 0,32 82,13" fill="#EA580C"/><text x="0" y="4" text-anchor="middle" fill="#FFF" font-size="12" font-weight="700">国产引擎组件</text></g>
+      <g transform="translate(0,29)"><polygon points="0,-15 76,0 0,15 -76,0" fill="#0F766E"/><polygon points="-76,0 0,15 0,25 -76,10" fill="#115E59"/><polygon points="76,0 0,15 0,25 76,10" fill="#14B8A6"/><text x="0" y="4" text-anchor="middle" fill="#FFF" font-size="11.5" font-weight="700">SM4 对象存储</text></g>
+    </g>
+    <g transform="translate(410, 330)" filter="url(#dropShadow)">
+      <polygon points="0,-68 285,0 0,68 -285,0" fill="url(#slabTop3)"/>
+      <polygon points="-285,0 0,68 0,82 -285,14" fill="#115E59"/><polygon points="285,0 0,68 0,82 285,14" fill="#0D9488"/>
+      <text x="-115" y="-6" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">统一认证 / 权限</text>
+      <text x="0" y="12" text-anchor="middle" fill="#FEF08A" font-size="14" font-weight="700">统一商用密码 SDK (SM2/3/4)</text>
+      <text x="115" y="-6" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">工作流 / 网关</text>
+    </g>
+    <g transform="translate(410, 215)" filter="url(#dropShadow)">
+      <polygon points="0,-68 285,0 0,68 -285,0" fill="url(#slabTop5)" stroke="#EA580C" stroke-width="1.5"/>
+      <polygon points="-285,0 0,68 0,80 -285,12" fill="#C2410C"/><polygon points="285,0 0,68 0,80 285,12" fill="#EA580C"/>
+      <g transform="translate(-115,-8)"><rect x="-56" y="-14" width="112" height="24" rx="3" fill="#1B365D"/><text x="0" y="2" text-anchor="middle" fill="#FFF" font-size="12" font-weight="700">核心融合应用</text></g>
+      <g transform="translate(0,-24)"><rect x="-56" y="-14" width="112" height="24" rx="3" fill="#1D4ED8"/><text x="0" y="2" text-anchor="middle" fill="#FFF" font-size="12" font-weight="700">存量平滑迁移</text></g>
+      <g transform="translate(115,-8)"><rect x="-56" y="-14" width="112" height="24" rx="3" fill="#1B365D"/><text x="0" y="2" text-anchor="middle" fill="#FFF" font-size="12" font-weight="700">协同共享应用</text></g>
+      <g transform="translate(-68,20)"><rect x="-56" y="-14" width="112" height="24" rx="3" fill="#0F766E"/><text x="0" y="2" text-anchor="middle" fill="#FFF" font-size="12" font-weight="700">核查治理应用</text></g>
+      <g transform="translate(68,20)"><rect x="-56" y="-14" width="112" height="24" rx="3" fill="#B45309"/><text x="0" y="2" text-anchor="middle" fill="#FFF" font-size="12" font-weight="700">专题集成应用</text></g>
+    </g>
+    <g transform="translate(410, 100)" filter="url(#dropShadow)">
+      <polygon points="0,-58 245,0 0,58 -245,0" fill="url(#slabTop2)"/>
+      <polygon points="-245,0 0,58 0,70 -245,12" fill="#1E3A8A"/><polygon points="245,0 0,58 0,70 245,12" fill="#1D4ED8"/>
+      <text x="0" y="-6" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">全端国密接入层</text>
+      <text x="0" y="16" text-anchor="middle" fill="#DBEAFE" font-size="12.5" font-weight="600">国产桌面 · 国密浏览器 · 外设本地代理 · 移动政务端</text>
+    </g>
+    <line x1="655" y1="100" x2="855" y2="100" stroke="#1D4ED8" stroke-width="2"/><circle cx="655" cy="100" r="4.5" fill="#1D4ED8"/>
+    <g transform="translate(860, 56)"><rect width="445" height="88" rx="4" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8"/><rect width="6" height="88" rx="2" fill="#1D4ED8"/><text x="18" y="27" fill="#1E3A8A" font-size="15" font-weight="700">01 · 国产终端与窗口外设无插件接入</text><text x="18" y="51" fill="#1E293B" font-size="13">• 国产桌面与安全浏览器零 ActiveX / Flash 兼容</text><text x="18" y="73" fill="#1E293B" font-size="13">• 本地外设代理支撑高精度套打、高拍仪与硬件 UK</text></g>
+    <line x1="695" y1="215" x2="855" y2="215" stroke="#C2410C" stroke-width="2"/><circle cx="695" cy="215" r="4.5" fill="#C2410C"/>
+    <g transform="translate(860, 171)"><rect width="445" height="88" rx="4" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.8"/><rect width="6" height="88" rx="2" fill="#C2410C"/><text x="18" y="27" fill="#9A3412" font-size="15" font-weight="700">02 · 业务应用分类重构与平滑迁移</text><text x="18" y="51" fill="#1E293B" font-size="13">• 按系统特性采取全栈重构与低侵入适配双轨并行</text><text x="18" y="73" fill="#1E293B" font-size="13">• 外部政务接口统一解耦与异常兜底重发</text></g>
+    <line x1="695" y1="330" x2="855" y2="330" stroke="#0F766E" stroke-width="2"/><circle cx="695" cy="330" r="4.5" fill="#0F766E"/>
+    <g transform="translate(860, 286)"><rect width="445" height="88" rx="4" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/><rect width="6" height="88" rx="2" fill="#0F766E"/><text x="18" y="27" fill="#115E59" font-size="15" font-weight="700">03 · 公共能力中台与商密内生底座</text><text x="18" y="51" fill="#1E293B" font-size="13">• 公共组件复用降低重复研发；分布式锁保障资金安全</text><text x="18" y="73" fill="#1E293B" font-size="13">• 统一国密 SDK 透明注入 SM2/SM3/SM4 与 TLCP</text></g>
+    <line x1="715" y1="445" x2="855" y2="445" stroke="#0284C7" stroke-width="2"/><circle cx="715" cy="445" r="4.5" fill="#0284C7"/>
+    <g transform="translate(860, 401)"><rect width="445" height="88" rx="4" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8"/><rect width="6" height="88" rx="2" fill="#0284C7"/><text x="18" y="27" fill="#0369A1" font-size="15" font-weight="700">04 · 多方言国产库与数据支撑层</text><text x="18" y="51" fill="#1E293B" font-size="13">• 多方言持久层屏蔽主流国产关系数据库语法差异</text><text x="18" y="73" fill="#1E293B" font-size="13">• 非结构化档案落盘采用 SM4 分块加密存储</text></g>
+    <line x1="740" y1="565" x2="855" y2="565" stroke="#0B3D6B" stroke-width="2"/><circle cx="740" cy="565" r="4.5" fill="#0B3D6B"/>
+    <g transform="translate(860, 521)"><rect width="445" height="88" rx="4" fill="#FFFFFF" stroke="#0B3D6B" stroke-width="1.8"/><rect width="6" height="88" rx="2" fill="#0B3D6B"/><text x="18" y="27" fill="#0B3D6B" font-size="15" font-weight="700">05 · 政务云信创基础设施层</text><text x="18" y="51" fill="#1E293B" font-size="13">• 多架构国产芯片 + 国产服务器 OS + 国产中间件</text><text x="18" y="73" fill="#1E293B" font-size="13">• 复接政务云密码资源池，以实际分配环境为准验收</text></g>
+  </svg>
+</body>
+</html>

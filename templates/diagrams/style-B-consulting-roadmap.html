@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>样式 B 母版：五阶段实施路线与并行甘特图（麦肯锡极简几何咨询派）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #FFFFFF;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", Arial, sans-serif;
+    color: #0F172A;
+    width: 1360px;
+    padding: 20px 24px 18px 24px;
+  }
+  .top-header {
+    border-bottom: 3px solid #1B365D;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .top-header h1 { font-size: 22px; font-weight: 700; color: #1B365D; }
+  .top-header .sub { font-size: 13px; font-weight: 600; color: #B45309; }
+  .chevrons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .chev {
+    position: relative;
+    height: 60px;
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 24px 0 26px;
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%, 16px 50%);
+  }
+  .chev:first-child {
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%);
+    padding-left: 16px;
+  }
+  .chev.c1 { background: #1B365D; }
+  .chev.c2 { background: #224B7A; }
+  .chev.c3 { background: #2D6094; }
+  .chev.c4 { background: #B45309; }
+  .chev.c5 { background: #0F5C4E; }
+  .chev-step { font-size: 11px; font-weight: 600; opacity: 0.9; letter-spacing: 0.5px; }
+  .chev-name { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .stage-cols {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    border-top: 1px solid #CBD5E1;
+    border-bottom: 2px solid #1B365D;
+    margin-bottom: 18px;
+  }
+  .scol {
+    padding: 12px 14px 10px 14px;
+    border-right: 1px solid #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .scol:last-child { border-right: none; }
+  .scol ul { list-style: none; }
+  .scol li {
+    font-size: 13px;
+    color: #0F172A;
+    line-height: 1.55;
+    margin-bottom: 5px;
+    padding-left: 12px;
+    position: relative;
+    font-weight: 500;
+  }
+  .scol li::before { content: "▪"; position: absolute; left: 0; color: #1B365D; font-size: 12px; }
+  .gate {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed #64748B;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1B365D;
+  }
+  .gate.orange { color: #9A3412; }
+  .gantt-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .gantt-head h2 { font-size: 15px; font-weight: 700; color: #1B365D; }
+  .gantt-head .unit { font-size: 12px; color: #334155; font-weight: 600; }
+  .gantt-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .gantt-table th {
+    font-size: 12px; font-weight: 700; color: #0F172A; background: #E2E8F0;
+    border-top: 2px solid #1B365D; border-bottom: 1.5px solid #1B365D;
+    padding: 6px 0; text-align: center;
+  }
+  .gantt-table th.col-task { width: 260px; text-align: left; padding-left: 8px; }
+  .gantt-table td {
+    height: 30px; border-bottom: 1px solid #CBD5E1; border-right: 1px solid #E2E8F0;
+    position: relative; padding: 0;
+  }
+  .gantt-table td.task-name {
+    font-size: 12.5px; font-weight: 600; color: #0F172A; padding-left: 8px;
+    border-right: 1.5px solid #94A3B8; white-space: nowrap;
+  }
+  .gantt-table tr:last-child td { border-bottom: 2px solid #1B365D; }
+  .bar {
+    position: absolute; top: 5px; height: 20px; border-radius: 2px;
+    color: #FFFFFF; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    white-space: nowrap; z-index: 2;
+  }
+  .b-navy { background: #1B365D; }
+  .b-blue { background: #2D6094; }
+  .b-amber { background: #B45309; }
+  .b-teal { background: #0F5C4E; }
+  .b-hatch {
+    background: repeating-linear-gradient(45deg, #B45309, #B45309 6px, #D97706 6px, #D97706 11px);
+    border: 1px solid #7C2D12;
+  }
+  .foot-legend {
+    margin-top: 10px; display: flex; justify-content: space-between;
+    font-size: 12px; font-weight: 600; color: #1E293B;
+  }
+  .leg-items { display: flex; gap: 16px; }
+  .swatch { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 5px; border-radius: 1px; }
+</style>
+</head>
+<body>
+  <div class="top-header">
+    <h1>项目全周期五阶段实施里程碑与并行攻坚路线图（示例母版）</h1>
+    <div class="sub">分阶段门禁管控 · 多线并行攻坚 · 关键路径清晰标注</div>
+  </div>
+  <div class="chevrons">
+    <div class="chev c1"><div class="chev-step">STAGE 01 · W1～W3</div><div class="chev-name">调研建制与锁基线</div></div>
+    <div class="chev c2"><div class="chev-step">STAGE 02 · W4～W13</div><div class="chev-name">中台先行与并行攻坚</div></div>
+    <div class="chev c3"><div class="chev-step">STAGE 03 · W14～W16</div><div class="chev-name">试迁预检与演练</div></div>
+    <div class="chev c4"><div class="chev-step">STAGE 04 · W17～W21</div><div class="chev-name">分波次割接与初验</div></div>
+    <div class="chev c5"><div class="chev-step">STAGE 05 · W21～W26</div><div class="chev-name">三测取证与竣工</div></div>
+  </div>
+  <div class="stage-cols">
+    <div class="scol"><ul><li>提交实施计划与组织登记</li><li>存量系统灰盒普查与双签</li><li>密评方案评审与架构审查</li></ul><div class="gate">门禁一：需求与架构冻结</div></div>
+    <div class="scol"><ul><li>政务云就绪与公共中台封板</li><li>多条业务线并行重构适配</li><li>关键外设与外部接口联调</li></ul><div class="gate">门禁二：功能与 SBOM 冻结</div></div>
+    <div class="scol"><ul><li>多轮模拟迁库与四层对账</li><li>全栈压测与等保密评预检</li><li>割接前重点异常科目演练</li></ul><div class="gate">门禁三：割接准出签字</div></div>
+    <div class="scol"><ul><li>按优先级分波次周末切流</li><li>核心业务按约定周期双轨试算</li><li>分批开展业务培训与初验</li></ul><div class="gate orange">里程碑：初验与试运行报告</div></div>
+    <div class="scol"><ul><li>三测机构分批并发进场实测</li><li>留足整改复测安全缓冲窗</li><li>移交全套源码与 8 类文档</li></ul><div class="gate">门禁四：三测合格与竣工</div></div>
+  </div>
+  <div class="gantt-head">
+    <h2>26 周关键路径并行甘特图</h2>
+    <div class="unit">单位：周（W1～W26）</div>
+  </div>
+  <table class="gantt-table">
+    <thead>
+      <tr>
+        <th class="col-task">并行工作流</th>
+        <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th>
+        <th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th><th>22</th><th>23</th><th>24</th><th>25</th><th>26</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="task-name">1. 灰盒调研 · 需求与密评评审</td><td colspan="26"><div class="bar b-navy" style="left:0.2%; width:11.3%;">W1～3</div></td></tr>
+      <tr><td class="task-name">2. 政务云就绪 · 公共中台封板</td><td colspan="26"><div class="bar b-navy" style="left:11.7%; width:7.5%;">W4～5</div></td></tr>
+      <tr><td class="task-name">3. 多业务线并行重构与信创适配</td><td colspan="26"><div class="bar b-blue" style="left:19.4%; width:30.6%;">W6～W13（含外设与接口实测）</div></td></tr>
+      <tr><td class="task-name">4. 模拟试迁 · 压测 · 三测预检</td><td colspan="26"><div class="bar b-blue" style="left:50.2%; width:11.3%;">W14～16</div></td></tr>
+      <tr><td class="task-name">5. 核心资金/核算双轨试算</td><td colspan="26"><div class="bar b-hatch" style="left:57.9%; width:19.0%;">双轨并行对账</div></td></tr>
+      <tr><td class="task-name">6. 分波次割接 · 培训与初验</td><td colspan="26"><div class="bar b-amber" style="left:61.7%; width:19.0%;">W17～20 割接 · W21 初验</div></td></tr>
+      <tr><td class="task-name">7. 三测并发取证 · 整改 · 竣工</td><td colspan="26"><div class="bar b-teal" style="left:77.1%; width:22.7%;">W21～25 三测 · W26 竣工</div></td></tr>
+    </tbody>
+  </table>
+  <div class="foot-legend">
+    <div>注：斜纹条代表高敏业务双轨试算关键路径；验收合格后按合同转入免费质保运维期。</div>
+    <div class="leg-items">
+      <span><i class="swatch" style="background:#1B365D"></i>基线与底座</span>
+      <span><i class="swatch" style="background:#2D6094"></i>并行研发与测试</span>
+      <span><i class="swatch b-hatch"></i>斜纹：双轨试算</span>
+      <span><i class="swatch" style="background:#B45309"></i>割接与初验</span>
+      <span><i class="swatch" style="background:#0F5C4E"></i>三测与竣工</span>
+    </div>
+  </div>
+</body>
+</html>

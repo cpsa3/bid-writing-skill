@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>样式 A 母版：政务信创全栈多兼容总体技术架构（华为/浪潮工程派）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #FFFFFF;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", Arial, sans-serif;
+    color: #0F172A;
+    width: 1360px;
+    padding: 20px 24px 18px 24px;
+  }
+  .header {
+    border-bottom: 3px solid #0B3D6B;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; color: #0B3D6B; letter-spacing: 0.5px; }
+  .header .meta { font-size: 13px; color: #334155; font-weight: 600; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 96px 1fr 96px;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .pillar {
+    border: 2px solid #0B3D6B;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    background: #F1F5F9;
+  }
+  .pillar.right {
+    border-style: dashed;
+    border-color: #1E40AF;
+    background: #F8FAFC;
+  }
+  .pillar-head {
+    background: #0B3D6B;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    padding: 10px 6px;
+    line-height: 1.35;
+  }
+  .pillar.right .pillar-head { background: #1E3A5F; }
+  .pillar-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    padding: 10px 6px;
+    gap: 8px;
+  }
+  .p-item {
+    background: #FFFFFF;
+    border: 1.5px solid #64748B;
+    border-radius: 3px;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .p-item svg { display: block; margin: 0 auto 4px auto; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .layer {
+    display: grid;
+    grid-template-columns: 118px 1fr;
+    border: 2px solid #0B3D6B;
+    border-radius: 4px;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+  .layer.infra { border-color: #1E293B; background: #F8FAFC; }
+  .layer-label {
+    background: #0B3D6B;
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    gap: 5px;
+  }
+  .layer.mid .layer-label { background: #145388; }
+  .layer.data .layer-label { background: #1D4E78; }
+  .layer.infra .layer-label { background: #1E293B; }
+  .layer-content { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+  .row-cards { display: grid; gap: 8px; }
+  .cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .box {
+    position: relative;
+    border: 1.5px solid #334155;
+    border-radius: 3px;
+    background: #FFFFFF;
+    padding: 8px 10px;
+  }
+  .box.tint { background: #EDF4FB; border-color: #0B3D6B; }
+  .box.accent { background: #FFF7ED; border: 1.8px solid #C2410C; }
+  .box-title { font-size: 13.5px; font-weight: 700; color: #0F172A; margin-bottom: 3px; }
+  .box-sub { font-size: 12px; color: #1E293B; line-height: 1.35; }
+  .xc-badge {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    background: #B91C1C;
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 0 3px 0 4px;
+  }
+  .xc-badge.blue { background: #0B3D6B; }
+  .footer-bar {
+    margin-top: 10px;
+    border-top: 1.5px solid #94A3B8;
+    padding-top: 7px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1E293B;
+  }
+  .legend { display: flex; gap: 18px; align-items: center; }
+  .leg-dot { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 5px; vertical-align: -2px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>全栈信创多兼容总体技术架构（示例母版）</h1>
+    <div class="meta">多兼容底座解耦 · 公共中台复用 · 等保密评内生 · 无插件全端接入</div>
+  </div>
+  <div class="main-grid">
+    <div class="pillar">
+      <div class="pillar-head">安<br>全<br>与<br>合<br>规<br>体<br>系</div>
+      <div class="pillar-body">
+        <div class="p-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B3D6B" stroke-width="2"><path d="M12 2L4 5v6c0 5.5 3.4 10.7 8 12 4.6-1.3 8-6.5 8-12V5l-8-3z"/></svg>等保三级<br>内生加固</div>
+        <div class="p-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B3D6B" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9m-3 0h3v3m-4 4l2 2"/></svg>三级密评<br>SM2/3/4</div>
+        <div class="p-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>安全域隔离<br>最小授权</div>
+        <div class="p-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B3D6B" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 10h8M8 14h5"/></svg>三权分立<br>链式审计</div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="layer">
+        <div class="layer-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>多端接入层</div>
+        <div class="layer-content">
+          <div class="row-cards cols-4">
+            <div class="box tint"><span class="xc-badge">信创</span><div class="box-title">国产桌面终端</div><div class="box-sub">银河麒麟 / 统信 UOS</div></div>
+            <div class="box tint"><span class="xc-badge">信创</span><div class="box-title">国密安全浏览器</div><div class="box-sub">零 ActiveX / TLCP 通道</div></div>
+            <div class="box"><div class="box-title">本地外设代理</div><div class="box-sub">在线套打 · 高拍仪 · UK</div></div>
+            <div class="box"><div class="box-title">移动与协同端</div><div class="box-sub">政务小程序 · 跨端自适应</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>业务应用层</div>
+        <div class="layer-content">
+          <div class="row-cards cols-4">
+            <div class="box accent"><span class="xc-badge blue">融合重构</span><div class="box-title">核心业务系统 A</div><div class="box-sub">流程融合 · 资金防重核算</div></div>
+            <div class="box tint"><span class="xc-badge blue">低侵入迁</span><div class="box-title">存量适配系统 B</div><div class="box-sub">平滑迁移 · 零功能退化</div></div>
+            <div class="box tint"><span class="xc-badge blue">全栈重构</span><div class="box-title">跨部门协同系统 C</div><div class="box-sub">外部接口解耦与异常补发</div></div>
+            <div class="box accent"><span class="xc-badge">专业集成</span><div class="box-title">专题分析系统 D</div><div class="box-sub">国产 GIS / 报表组件集成</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="layer mid">
+        <div class="layer-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>公共能力<br>中台层</div>
+        <div class="layer-content">
+          <div class="row-cards cols-4">
+            <div class="box"><div class="box-title">统一认证与权限</div><div class="box-sub">政务 SSO · SM2 双因素</div></div>
+            <div class="box"><div class="box-title">流程与规则引擎</div><div class="box-sub">工作流引擎 · 分布式锁</div></div>
+            <div class="box"><div class="box-title">统一商密适配 SDK</div><div class="box-sub">SM4 加密 · SM3-HMAC</div></div>
+            <div class="box"><div class="box-title">接口与共享总线</div><div class="box-sub">限流熔断 · 死信重放</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="layer data">
+        <div class="layer-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>数据与<br>支撑底座层</div>
+        <div class="layer-content">
+          <div class="row-cards cols-3">
+            <div class="box tint"><span class="xc-badge">信创</span><div class="box-title">国产关系库多方言适配</div><div class="box-sub">达梦 / 人大金仓 / 瀚高 / GaussDB</div></div>
+            <div class="box tint"><span class="xc-badge">信创</span><div class="box-title">国产缓存与消息队列</div><div class="box-sub">分布式缓存 · 高可靠消息总线</div></div>
+            <div class="box"><div class="box-title">加密对象存储与档案库</div><div class="box-sub">SM4 分块存储 · 电子证照归档</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="layer infra">
+        <div class="layer-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><rect x="2" y="4" width="20" height="6" rx="1"/><rect x="2" y="14" width="20" height="6" rx="1"/><circle cx="6" cy="7" r="1" fill="#FFF"/><circle cx="6" cy="17" r="1" fill="#FFF"/></svg>信创云<br>基础底座</div>
+        <div class="layer-content">
+          <div class="row-cards cols-4">
+            <div class="box"><span class="xc-badge">信创</span><div class="box-title">国产芯片算力</div><div class="box-sub">鲲鹏 / 海光 / 飞腾 / 申威</div></div>
+            <div class="box"><span class="xc-badge">信创</span><div class="box-title">服务器操作系统</div><div class="box-sub">银河麒麟 V10 / 统信 UOS</div></div>
+            <div class="box"><span class="xc-badge">信创</span><div class="box-title">国产中间件容器</div><div class="box-sub">东方通 / 宝兰德 / 金蝶天燕</div></div>
+            <div class="box"><span class="xc-badge">信创</span><div class="box-title">政务云密码池</div><div class="box-sub">云密码机 · SVS · TSA · TLCP</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pillar right">
+      <div class="pillar-head">标<br>准<br>与<br>运<br>维<br>体<br>系</div>
+      <div class="pillar-body">
+        <div class="p-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>三测同步<br>合规标准</div>
+        <div class="p-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>7×24 响应<br>分级 SLA</div>
+        <div class="p-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>本地常驻<br>A/B 替补</div>
+        <div class="p-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>3-2-1 备份<br>熔断回退</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bar">
+    <div>注：架构层采用多兼容解耦设计，实际验收部署以采购人政务云最终分配的信创资源环境为准。</div>
+    <div class="legend">
+      <span><i class="leg-dot" style="background:#B91C1C"></i>国产信创适配核心</span>
+      <span><i class="leg-dot" style="background:#FFF7ED;border:1.5px solid #C2410C"></i>重点融合/专项攻坚</span>
+      <span><i class="leg-dot" style="background:#FFFFFF;border:1.5px dashed #1E40AF"></i>治理与运维约束域</span>
+    </div>
+  </div>
+</body>
+</html>

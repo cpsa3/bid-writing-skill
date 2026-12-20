@@ -1,0 +1,29 @@
+# 企业画像配置模板（空模板 —— 真实信息请保存在本机私有目录，严禁提交到公开 Git 仓库）
+# 建议存放位置：~/Documents/<公司名>/_company-bid-profile/profile.yaml
+
+company:
+  full_name: ""                    # 投标人全称（与营业执照及行政公章完全一致）
+  short_name: ""                   # 简称
+  headquarters_city: ""            # 总部所在城市
+  local_branches: []               # 各地分支机构及常驻服务网点列表
+  core_positioning: ""             # 企业核心定位（1-2句客观事实表述）
+
+qualifications:
+  iso_certs: []                    # 如：ISO9001, ISO27001, CMMI5 等（填证书号与有效期）
+  xinchuang_mutual_certs: []       # 信创生态互认证书清单（OS/数据库/中间件/芯片）
+  software_copyrights: []          # 软著清单（名称、登记号、对应业务分类、版权中心截图路径）
+
+standard_tech_stack:
+  backend: "Spring Cloud / Spring Boot + MyBatis-Plus"
+  frontend: "Vue 3 + TypeScript + Element Plus"
+  mobile: "uni-app (Vue 3) / 轻量 H5"
+  xinchuang_support: "鲲鹏/飞腾/海光/申威 + 麒麟/统信 + 达梦/金仓/瀚高/GaussDB + 东方通/宝兰德/金蝶"
+
+team_pool:
+  # 仅放脱敏角色模板，真实人员姓名/身份证/社保/证书按具体项目挂载
+  pm_senior_count: 0
+  architect_count: 0
+
+cases_dir: "./cases/"              # 本机私有真实业绩卡片目录（每案1页MD，含真实合同与验收事实）
+product_cards_dir: "./products/"   # 本机私有产品肌肉卡片目录（无旧客户地名）
+word_template_override: ""         # 可选：企业专属 Word 样式母版路径

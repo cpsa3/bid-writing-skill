@@ -1,0 +1,105 @@
+{
+  "_comment": "bid-writing-skill V2.0 最小可运行脱敏示例 SSOT 配置（仅用于演示与冒烟测试，无任何真实机构或个人信息）",
+  "project": {
+    "name": "示例政务应用信创适配改造项目",
+    "code": "DEMO-2026-001",
+    "bidder": "示例数智科技有限公司",
+    "buyer": "示例市行政审批服务中心",
+    "bid_date": "2026年06月15日",
+    "is_blind_bid": false,
+    "is_classified": false,
+    "classification_label": "",
+    "style_profile": "gov-blue"
+  },
+  "ssot_invariants": {
+    "required_exact_tokens": [
+      "DEMO-2026-001"
+    ],
+    "forbidden_dirty_words": [
+      "旧项目地名示例",
+      "旧客户机构示例"
+    ],
+    "domain_forbidden_terms": [
+      "发薪",
+      "打工资"
+    ],
+    "duration_canonical": "6 个月",
+    "warranty_canonical": "1 年",
+    "sla_keywords": [
+      "7×24",
+      "30 分钟",
+      "2 小时",
+      "24 小时"
+    ]
+  },
+  "business_anchors": {
+    "min_hits_total": 6,
+    "required_terms": [
+      "政务审批子系统",
+      "综合监管平台",
+      "政务共享总线"
+    ]
+  },
+  "tech_biz_alignment": {
+    "budget_limit_wan": 280,
+    "mandatory_star_clauses": [
+      "合同履行期限",
+      "服务地点",
+      "付款方式",
+      "免费质保期"
+    ],
+    "onsite_only_warranty": true
+  },
+  "scoring_index": [
+    {
+      "id": "一",
+      "title": "总体实施方案",
+      "points": "10",
+      "chapter_file": "01-总体实施方案.md",
+      "anchor_heading": "（一）总体实施方案",
+      "sub_items": "①需求边界与实质性响应（第1节）；②全栈信创与安全域隔离架构（第2节）；③进度里程碑与本地运维保障（第3节）",
+      "scoring_details": [
+        {
+          "point": "需求边界与实质性条款响应",
+          "section": "第 1 节",
+          "highlight": "逐项核验 12 个功能模块边界，100% 无条件响应 6 个月工期与 1 年免费现场质保"
+        },
+        {
+          "point": "全栈信创与安全域隔离架构",
+          "section": "第 2 节",
+          "highlight": "鲲鹏/麒麟/达梦/东方通/毕昇 JDK 多兼容解耦，DMZ 与政务内网严格边界隔离"
+        },
+        {
+          "point": "进度排期与运维 SLA 保障",
+          "section": "第 3 节",
+          "highlight": "明确受控试运行阶段与密评投产前置时序，承诺 7×24 响应与本地现场闭环"
+        }
+      ]
+    },
+    {
+      "id": "二",
+      "title": "系统测试方案",
+      "points": "8",
+      "chapter_file": "02-系统测试方案.md",
+      "anchor_heading": "（二）系统测试方案",
+      "sub_items": "①质量国标与双标准测试体系（第1节）；②跨库方言与开源合规专项验证（第2节）；③三测协同与验收门禁（第3节）",
+      "scoring_details": [
+        {
+          "point": "质量国标与双标准测试体系",
+          "section": "第 1 节",
+          "highlight": "联合遵循 GB/T 25000.10-2016、GB/T 25000.51-2016 与 GB/T 38634-2020"
+        },
+        {
+          "point": "跨库 SQL 语义与开源合规检查",
+          "section": "第 2 节",
+          "highlight": "覆检空字符串/NULL 与大小写敏感语义，全量拦截 GPL/AGPL/SSPL 风险组件"
+        },
+        {
+          "point": "等保密评预检与终验门禁",
+          "section": "第 3 节",
+          "highlight": "割接前完成全项仿真密评自检，持正式密评报告转入正式投产与终验"
+        }
+      ]
+    }
+  ]
+}

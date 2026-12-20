@@ -1,0 +1,64 @@
+{
+  "_comment": "项目级 SSOT 口径与质检配置模板。每个具体投标项目在各自工作区维护一份，不存入公共 Skill 仓库。",
+  "project": {
+    "name": "示例政务信创适配改造项目",
+    "code": "DEMO-2026-001",
+    "bidder": "示例科技有限公司",
+    "buyer": "示例政务单位",
+    "bid_date": "2026年  月  日",
+    "is_blind_bid": false,
+    "is_classified": false,
+    "classification_label": "",
+    "style_profile": "gov-blue"
+  },
+  "ssot_invariants": {
+    "required_exact_tokens": [
+      "DEMO-2026-001"
+    ],
+    "forbidden_dirty_words": [
+      "旧项目名称示例",
+      "旧客户地名示例"
+    ],
+    "domain_forbidden_terms": [
+      "与招标行业口径冲突的误用词示例（如政务救助项目误写为发薪）"
+    ],
+    "duration_canonical": "6 个月",
+    "warranty_canonical": "1 年",
+    "sla_keywords": [
+      "7×24",
+      "30 分钟",
+      "2 小时",
+      "24 小时"
+    ]
+  },
+  "business_anchors": {
+    "min_hits_total": 10,
+    "required_terms": [
+      "核心系统A",
+      "核心接口B"
+    ]
+  },
+  "tech_biz_alignment": {
+    "budget_limit_wan": 0,
+    "mandatory_star_clauses": [
+      "合同履行期限",
+      "服务地点",
+      "付款方式"
+    ],
+    "onsite_only_warranty": false
+  },
+  "commercial_alignment": {
+    "staffing_status": "locked",
+    "open_items": []
+  },
+  "scoring_index": [
+    {
+      "id": "一",
+      "title": "总体实施方案",
+      "points": "10",
+      "chapter_file": "01-总体实施方案.md",
+      "anchor_heading": "（一）总体实施方案",
+      "sub_items": "①项目需求分析（第1节，系统边界与合规约束）；②重点难点分析（第2节，量化攻坚路径）；③质量保障措施（第5节，门禁/文档/培训/验收）；④进度安排（第4节，里程碑与关键路径）；⑤风险控制（第6节，分级应急台账）"
+    }
+  ]
+}

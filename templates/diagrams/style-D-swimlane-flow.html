@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>样式 D 母版：跨角色泳道与熔断回退国标流程图（Visio / Draw.io 规范派）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #FFFFFF;
+    font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    width: 1360px;
+    padding: 20px 24px 18px 24px;
+    color: #000000;
+  }
+  .hdr {
+    border-bottom: 2px solid #0055A5;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .hdr h1 { font-size: 21px; font-weight: 700; color: #0055A5; }
+  .hdr span { font-size: 13px; color: #333333; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <h1>分波次双轨割接与熔断回退决策流程图（示例母版）</h1>
+    <span>标准几何语义（椭圆起止 / 矩形动作 / 菱形判定）· 直角折线 · 角色泳道责任明晰</span>
+  </div>
+  <svg width="1312" height="530" viewBox="0 0 1312 530" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1E293B"/></marker>
+      <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/></marker>
+    </defs>
+    <rect x="0" y="0" width="1312" height="165" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+    <rect x="0" y="0" width="64" height="165" fill="#DCE8F5" stroke="#334155" stroke-width="1.8"/>
+    <text x="32" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#0B3D6B">采</text>
+    <text x="32" y="64" text-anchor="middle" font-size="14" font-weight="700" fill="#0B3D6B">购</text>
+    <text x="32" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#0B3D6B">与</text>
+    <text x="32" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#0B3D6B">监</text>
+    <text x="32" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#0B3D6B">理</text>
+
+    <rect x="0" y="165" width="1312" height="190" fill="#F8FAFC" stroke="#334155" stroke-width="1.8"/>
+    <rect x="0" y="165" width="64" height="190" fill="#0055A5" stroke="#334155" stroke-width="1.8"/>
+    <text x="32" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">承</text>
+    <text x="32" y="240" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">建</text>
+    <text x="32" y="262" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">现</text>
+    <text x="32" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">场</text>
+    <text x="32" y="306" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">组</text>
+
+    <rect x="0" y="355" width="1312" height="165" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+    <rect x="0" y="355" width="64" height="165" fill="#E2E8F0" stroke="#334155" stroke-width="1.8"/>
+    <text x="32" y="388" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">政</text>
+    <text x="32" y="410" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">务</text>
+    <text x="32" y="432" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">云</text>
+    <text x="32" y="454" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">与</text>
+    <text x="32" y="476" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">测</text>
+    <text x="32" y="498" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">评</text>
+
+    <rect x="95" y="52" width="135" height="58" rx="29" fill="#0055A5" stroke="#003D7A" stroke-width="1.8"/>
+    <text x="162" y="77" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">割接启动</text>
+    <text x="162" y="96" text-anchor="middle" font-size="12" fill="#DBEAFE">发布停服通告</text>
+
+    <rect x="770" y="45" width="160" height="72" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+    <text x="850" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#92400E">Go / No-Go 决策</text>
+    <text x="850" y="96" text-anchor="middle" font-size="12.5" fill="#1E293B">窗口期联合审定</text>
+
+    <rect x="1135" y="52" width="145" height="58" rx="29" fill="#0F766E" stroke="#115E59" stroke-width="1.8"/>
+    <text x="1207" y="77" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">正式开服上线</text>
+    <text x="1207" y="96" text-anchor="middle" font-size="12" fill="#CCFBF1">三方联合签收</text>
+
+    <rect x="275" y="218" width="155" height="76" fill="#FFFFFF" stroke="#0055A5" stroke-width="2"/>
+    <text x="352" y="248" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">停服与黄金终备</text>
+    <text x="352" y="270" text-anchor="middle" font-size="12.5" fill="#334155">原库设只读热备</text>
+
+    <rect x="475" y="218" width="155" height="76" fill="#FFFFFF" stroke="#0055A5" stroke-width="2"/>
+    <text x="552" y="248" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">增量追平与密改</text>
+    <text x="552" y="270" text-anchor="middle" font-size="12.5" fill="#334155">SM4 落盘 · SM3 校验</text>
+
+    <polygon points="850,204 932,256 850,308 768,256" fill="#FFFFFF" stroke="#B45309" stroke-width="2.2"/>
+    <text x="850" y="252" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">四层核验</text>
+    <text x="850" y="272" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">是否全通过?</text>
+
+    <rect x="980" y="218" width="165" height="76" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2" stroke-dasharray="6 3"/>
+    <text x="1062" y="248" text-anchor="middle" font-size="14" font-weight="700" fill="#991B1B">触发熔断回退</text>
+    <text x="1062" y="270" text-anchor="middle" font-size="12.5" fill="#7F1D1D">力争 ≤15 分钟复原</text>
+
+    <rect x="275" y="405" width="155" height="68" fill="#FFFFFF" stroke="#475569" stroke-width="1.8"/>
+    <text x="352" y="434" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">存储瞬时快照</text>
+    <text x="352" y="454" text-anchor="middle" font-size="12" fill="#334155">云备份域同步留存</text>
+
+    <rect x="595" y="405" width="185" height="68" fill="#EFF6FF" stroke="#0055A5" stroke-width="1.8"/>
+    <text x="687" y="434" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0B3D6B">反代切流与健康巡检</text>
+    <text x="687" y="454" text-anchor="middle" font-size="12" fill="#334155">白名单保留 · 探针全绿</text>
+
+    <rect x="980" y="405" width="165" height="68" fill="#FFFFFF" stroke="#475569" stroke-width="1.8"/>
+    <text x="1062" y="434" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">切回旧集群路由</text>
+    <text x="1062" y="454" text-anchor="middle" font-size="12" fill="#334155">解原库只读锁冒烟</text>
+
+    <polyline points="162,110 162,256 272,256" fill="none" stroke="#1E293B" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="352" y1="294" x2="352" y2="402" stroke="#1E293B" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="430" y1="256" x2="472" y2="256" stroke="#1E293B" stroke-width="2" marker-end="url(#arr)"/>
+    <polyline points="552,294 552,439 592,439" fill="none" stroke="#1E293B" stroke-width="2" marker-end="url(#arr)"/>
+    <polyline points="687,405 687,256 765,256" fill="none" stroke="#1E293B" stroke-width="2" marker-end="url(#arr)"/>
+
+    <line x1="850" y1="204" x2="850" y2="120" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr)"/>
+    <text x="862" y="156" font-size="12.5" font-weight="700" fill="#0F766E">是（全通过）</text>
+    <line x1="930" y1="81" x2="1132" y2="81" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr)"/>
+    <text x="1030" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">签发上线令</text>
+
+    <line x1="932" y1="256" x2="977" y2="256" stroke="#B91C1C" stroke-width="2.2" marker-end="url(#arrRed)"/>
+    <text x="954" y="246" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">否</text>
+    <line x1="1062" y1="294" x2="1062" y2="402" stroke="#B91C1C" stroke-width="2" marker-end="url(#arrRed)"/>
+  </svg>
+</body>
+</html>

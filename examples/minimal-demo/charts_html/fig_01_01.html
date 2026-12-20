@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>示例政务应用信创适配总体技术架构</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #FFFFFF;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", Arial, sans-serif;
+    color: #0F172A;
+    width: 1360px;
+    padding: 20px 24px 18px 24px;
+  }
+  .header {
+    border-bottom: 3px solid #0B3D6B;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; color: #0B3D6B; }
+  .header .meta { font-size: 13px; color: #1E293B; font-weight: 600; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 96px 1fr 96px;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .pillar {
+    border: 2px solid #0B3D6B;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    background: #F1F5F9;
+  }
+  .pillar.right {
+    border-style: dashed;
+    border-color: #1E3A5F;
+    background: #F8FAFC;
+  }
+  .pillar-head {
+    background: #0B3D6B;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    padding: 10px 6px;
+    line-height: 1.35;
+  }
+  .pillar.right .pillar-head { background: #1E3A5F; }
+  .pillar-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    padding: 10px 6px;
+    gap: 8px;
+  }
+  .p-item {
+    background: #FFFFFF;
+    border: 1.5px solid #334155;
+    border-radius: 3px;
+    padding: 14px 6px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.45;
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .layer {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    border: 2px solid #0B3D6B;
+    border-radius: 4px;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+  .layer.infra { border-color: #1E293B; background: #F8FAFC; }
+  .layer-label {
+    background: #0B3D6B;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .layer.mid .layer-label { background: #145388; }
+  .layer.infra .layer-label { background: #1E293B; }
+  .layer-content { padding: 14px 14px; display: grid; gap: 10px; }
+  .cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .box {
+    border: 1.5px solid #334155;
+    border-radius: 3px;
+    background: #FFFFFF;
+    padding: 14px 12px;
+  }
+  .box.tint { background: #EDF4FB; border-color: #0B3D6B; }
+  .box.accent { background: #FFF7ED; border: 1.8px solid #C2410C; }
+  .box-title { font-size: 14px; font-weight: 700; color: #0F172A; margin-bottom: 5px; }
+  .box-sub { font-size: 12.5px; color: #1E293B; line-height: 1.45; }
+  .footer-bar {
+    margin-top: 10px;
+    border-top: 1.5px solid #64748B;
+    padding-top: 7px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1E293B;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>示例政务应用信创适配总体技术架构（DEMO-2026-001）</h1>
+    <div class="meta">全栈国产多兼容 · DMZ与内网严格隔离 · 三级等保与密评内生</div>
+  </div>
+  <div class="main-grid">
+    <div class="pillar">
+      <div class="pillar-head">安<br>全<br>与<br>合<br>规</div>
+      <div class="pillar-body">
+        <div class="p-item">等保三级<br>GB/T 22239-2019</div>
+        <div class="p-item">三级密评<br>GB/T 39786-2021</div>
+        <div class="p-item">DMZ隔离<br>前置单向摆渡</div>
+        <div class="p-item">开源合规<br>禁GPL/AGPL/SSPL</div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="layer">
+        <div class="layer-label">多端接入与<br>安全边界层</div>
+        <div class="layer-content cols-3">
+          <div class="box tint"><div class="box-title">国产桌面与浏览器</div><div class="box-sub">银河麒麟/统信UOS · 无插件 HTML5</div></div>
+          <div class="box"><div class="box-title">DMZ 隔离与前置网关</div><div class="box-sub">互联网受理端隔离 · 单向受控摆渡</div></div>
+          <div class="box tint"><div class="box-title">国密安全传输通道</div><div class="box-sub">TLCP 双向认证 · 零弱算法残留</div></div>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-label">业务应用层</div>
+        <div class="layer-content cols-3">
+          <div class="box tint"><div class="box-title">政务审批子系统（外网受理端）</div><div class="box-sub">低侵入平滑适配 · 7 个核心业务模块</div></div>
+          <div class="box accent"><div class="box-title">综合监管平台（内网核心区）</div><div class="box-sub">全栈信创重构 · 5 个核查台账模块</div></div>
+          <div class="box tint"><div class="box-title">政务共享总线对接适配</div><div class="box-sub">4 类标准交换接口 · 异步重试与死信队列</div></div>
+        </div>
+      </div>
+      <div class="layer mid">
+        <div class="layer-label">公共能力与<br>数据适配层</div>
+        <div class="layer-content cols-3">
+          <div class="box"><div class="box-title">统一商密调用组件</div><div class="box-sub">SM2 签名认证 · SM3 校验 · SM4 加密</div></div>
+          <div class="box"><div class="box-title">跨国产库 SQL 方言层</div><div class="box-sub">达梦 / 人大金仓 · 空串与大小写语义隔离</div></div>
+          <div class="box"><div class="box-title">国产运行与中间件适配</div><div class="box-sub">毕昇 JDK 17 LTS · 东方通 / 宝兰德</div></div>
+        </div>
+      </div>
+      <div class="layer infra">
+        <div class="layer-label">信创政务云<br>基础底座</div>
+        <div class="layer-content cols-3">
+          <div class="box"><div class="box-title">国产芯片算力节点</div><div class="box-sub">鲲鹏 / 海光服务器（依云资源批复部署）</div></div>
+          <div class="box"><div class="box-title">国产服务器操作系统</div><div class="box-sub">银河麒麟 V10 / 统信 UOS</div></div>
+          <div class="box"><div class="box-title">政务云密码资源池</div><div class="box-sub">硬件密码机 · 签名验签 · 时间戳服务</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="pillar right">
+      <div class="pillar-head">运<br>维<br>与<br>质<br>量</div>
+      <div class="pillar-body">
+        <div class="p-item">6 个月工期<br>受控试运行</div>
+        <div class="p-item">1 年质保<br>本地纯现场</div>
+        <div class="p-item">7×24 受理<br>30分钟响应</div>
+        <div class="p-item">质量双国标<br>25000.10/51</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bar">
+    <div>说明：外网公众受理端与内网监管核心库经前置交换通道隔离解耦；正式投产前须取得权威机构密评合格结论。</div>
+    <div>编号：DEMO-2026-001</div>
+  </div>
+</body>
+</html>

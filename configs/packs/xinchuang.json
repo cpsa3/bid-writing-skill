@@ -1,0 +1,123 @@
+{
+  "pack_name": "xinchuang",
+  "display_name": "政务信创适配改造行业包",
+  "description": "面向政府及央国企应用系统安可替代、国产软硬件全栈适配、等保三级、商用密码应用安全性评估（密评）与涉密采购的专项校验包。",
+  "required_standard_groups": [
+    "software_eng",
+    "security_dengbao",
+    "cryptography_miping",
+    "classified_and_data",
+    "xinchuang_and_egov"
+  ],
+  "context_risk_terms": [
+    {
+      "term": "Oracle",
+      "severity": "P1",
+      "reason": "信创项目中提及国外商业数据库须明确限定为“原系统/迁移前/替代对象”，不可作为目标选型",
+      "allowed_context_regex": "(原系统|旧系统|存量|迁移前|替换|替代|剥离|去除|异构|向达梦|向金仓|从\\s*Oracle|原\\s*Oracle|兼容\\s*Oracle|Oracle\\s*兼容|原库|源数据库|源库|传统数据库|遗留|老旧|差异|PL/SQL|RMAN|全量备份|精通.*达梦)"
+    },
+    {
+      "term": "SQL Server",
+      "severity": "P1",
+      "reason": "信创项目中提及 SQL Server 须限定为原系统/迁移替代对象",
+      "allowed_context_regex": "(原系统|旧系统|存量|迁移前|迁移转换|迁移|替换|替代|剥离|异构|从\\s*SQL Server|原\\s*(?:Oracle/)?SQL Server|原库|源数据库|源库|传统数据库|遗留|老旧|差异|T-SQL|\\.bak|全量备份|精通.*达梦)"
+    },
+    {
+      "term": "WebLogic",
+      "severity": "P1",
+      "reason": "信创项目中提及 WebLogic 须限定为剥离/替代对象",
+      "allowed_context_regex": "(原系统|旧系统|移除|剥离|替换|替代|摒弃|去除|摆脱|零依赖|非|传统|遗留|老旧)"
+    },
+    {
+      "term": "CentOS",
+      "severity": "P1",
+      "reason": "信创项目中 CentOS 仅可作为停服存量/被替代系统提及，严禁作为目标服务器操作系统",
+      "allowed_context_regex": "(原系统|旧系统|存量|迁移前|迁移至|替换|替代|剥离|淘汰|去除|传统|遗留|老旧|停服|告别|原\\s*CentOS|从\\s*CentOS)"
+    },
+    {
+      "term": "Windows Server",
+      "severity": "P1",
+      "reason": "信创项目中 Windows Server 仅可作为被替代存量环境提及，严禁作为目标服务器操作系统",
+      "allowed_context_regex": "(原系统|旧系统|存量|迁移前|迁移至|替换|替代|剥离|淘汰|去除|传统|遗留|老旧|告别|原\\s*Windows)"
+    },
+    {
+      "term": "IE11",
+      "severity": "P1",
+      "reason": "国产终端与浏览器不支持 IE11，仅可在淘汰/剥离/历史兼容背景语境出现",
+      "allowed_context_regex": "(原系统|旧系统|存量|剥离|摒弃|淘汰|移除|告别|替代|去除|不再依赖|禁用|遗留|老旧|历史)"
+    },
+    {
+      "term": "ActiveX",
+      "severity": "P1",
+      "reason": "国产终端与浏览器不支持 ActiveX，仅可在剥离/淘汰/封禁语境出现",
+      "allowed_context_regex": "(剥离|摒弃|淘汰|移除|告别|替代|去除|不再依赖|无|禁用|封禁|旧|原|零\\s*ActiveX)"
+    },
+    {
+      "term": "Flash",
+      "severity": "P1",
+      "reason": "国产浏览器不支持 Flash，仅可在剥离/淘汰/零依赖语境出现",
+      "allowed_context_regex": "(剥离|摒弃|淘汰|移除|告别|替代|去除|不再依赖|无|禁用|封禁|旧|原|零\\s*(?:ActiveX\\s*/\\s*)?Flash|纯\\s*HTML5)"
+    },
+    {
+      "term": "MD5",
+      "severity": "P2",
+      "reason": "密评三级要求杂凑算法优先采用 SM3，MD5 仅可在替代/清零/弱算法排查或非密码校验语境说明",
+      "allowed_context_regex": "(替代|替换|升级为|淘汰|废弃|SM3|非密码|原系统|迁移前|弱算法|弱保护|禁止|清零|排查|不合规|残留)"
+    },
+    {
+      "term": "SHA-1",
+      "severity": "P2",
+      "reason": "密评要求禁用不安全摘要算法，仅可在替代/清零/弱算法排查语境出现",
+      "allowed_context_regex": "(替代|替换|升级|淘汰|废弃|禁用|禁止|SM3|弱算法|弱保护|清零|排查|不合规|残留)"
+    },
+    {
+      "term": "RSA",
+      "severity": "P2",
+      "reason": "密评要求非对称算法采用 SM2，RSA 仅可在兼容过渡、清零或替换说明语境出现",
+      "allowed_context_regex": "(替代|替换|升级|双证书|兼容|过渡|禁用|SM2|淘汰|弱算法|弱保护|清零|排查|不合规|残留|一票否决|明文)"
+    },
+    {
+      "term": "微信",
+      "severity": "P1",
+      "reason": "涉密或政务项目中提及微信须核查：是否误写为工作沟通手段（仅小程序接入或明确禁止/防泄密管控语境合法）",
+      "allowed_context_regex": "(严禁|禁止|禁微信|防范|防微信|不得|杜绝|禁用|零违规|违规|误用|误发|泄密|失泄密|违约|警示|严惩|清退|突击检查|专项检查|专项巡检|自查|解散|微信小程序|支付宝/微信|微信/QQ|非涉密)"
+    },
+    {
+      "term": "远程协助",
+      "severity": "P1",
+      "reason": "若招标文件规定“仅支持现场方式”或涉密环境，严禁承诺远程协助替代现场运维",
+      "allowed_context_regex": "(严禁|禁止|不得|不采用|非|替代)"
+    },
+    {
+      "term": "XXL-JOB",
+      "severity": "P1",
+      "reason": "XXL-JOB 为 GPL-3.0 协议，与政企开源合规红线（禁用 GPL/AGPL）直接冲突，建议改用 Apache-2.0 的 PowerJob 或 Quartz 集群",
+      "allowed_context_regex": "(禁用|替代|替换|剔除|淘汰|严禁|禁止)"
+    },
+    {
+      "term": "iText",
+      "severity": "P1",
+      "reason": "iText 5/7/8 为 AGPL-3.0 协议（2.1.7 已停维含漏洞），建议改用 Apache PDFBox 或具备正规商业授权的国产版式引擎",
+      "allowed_context_regex": "(禁用|替代|替换|剔除|淘汰|严禁|禁止)"
+    },
+    {
+      "term": "MapboxGL",
+      "severity": "P1",
+      "reason": "Mapbox GL JS v2+ 已闭源商用且强制联网校验 Access Token，离线政务网不可用，建议改用 BSD 开源 MapLibre GL JS",
+      "allowed_context_regex": "(禁用|替代|替换|剔除|淘汰|严禁|禁止)"
+    },
+    {
+      "term": "静默注入",
+      "severity": "P1",
+      "reason": "银河麒麟 KYSEC/统信受控桌面及国产浏览器独立 NSS 库会拦截静默注入根证书，建议改为具备信创数字签名的标准安装包并由管理员授权或统管策略导入",
+      "allowed_context_regex": "(严禁|禁止|不得|避免|不采用|取代)"
+    }
+  ],
+  "default_tech_anchors": [
+    "鲲鹏", "飞腾", "海光", "申威", "SW64", "安全可靠测评",
+    "麒麟", "统信", "UOS", "openEuler",
+    "达梦", "人大金仓", "KingbaseES", "瀚高", "GaussDB",
+    "东方通", "TongWeb", "宝兰德", "金蝶",
+    "SM2", "SM3", "SM4", "TLCP", "GB/T 39786", "等保", "密评", "OFD"
+  ]
+}
