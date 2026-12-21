@@ -7,8 +7,10 @@ bid-writing-skill: 政企出版级 Word (.docx) 终验门禁脚本
 2. 表格跨页表头重复 (<w:tblHeader/>)、防断行 (<w:cantSplit/>) 与非机械等宽智能列宽校验
 3. 正文两端对齐 (<w:jc w:val="both"/>)、装订线 (gutter) 与对称页边距 (mirrorMargins) 校验
 4. 页脚页码域 (PAGE) 与页眉分隔横线检查
-5. Word 底层元数据净化检查（拦截 python-docx 默认工具痕迹；暗标模式拦截作者名）
-6. 全文（正文段落 + 表格单元格）扫描：
+5. Word 底层元数据净化检查（拦截 python-docx 默认痕迹、2013-12-23 默认出厂日期；暗标模式拦截作者名）
+6. 卷首非正文章节标题防误用 Heading 大纲样式检查（防止 Word 按 F9 更新目录时把“评标索引对照表 / 目录”误收进目录）
+7. 可选目录页码独立复核（`--check-toc --input-dir <正文目录或单个.md>`，支持 `--require-word`）：将成品重导出 PDF 并与缓存页码逐条比对
+8. 全文（正文段落 + 表格单元格）扫描：
    - 风控/分值提示泄露
    - 未清零占位符（【待补充】/TODO/XX公司）
    - 残留未解析 Markdown 符号（反引号或 **）
@@ -18,16 +20,20 @@ bid-writing-skill: 政企出版级 Word (.docx) 终验门禁脚本
 """
 
 import argparse
+import importlib.util
 import json
 import re
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 import xml.etree.ElementTree as ET
 
 
 NS = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+SCRIPT_DIR = Path(__file__).resolve().parent
+FRONT_MATTER_TITLES = {"评标索引对照表", "本章评标响应对照索引表", "目录"}
 
 
 def load_json(path: Path) -> Dict[str, Any]:
@@ -60,6 +66,8 @@ def verify_docx(
             core_xml = zf.read("docProps/core.xml").decode("utf-8", errors="ignore")
             if "python-docx" in core_xml.lower():
                 p1.append("Word 底层元数据 docProps/core.xml 残留 `python-docx` 工具痕迹，建议净化")
+            if "2013-12-23" in core_xml:
+                p1.append("Word 底层元数据 docProps/core.xml 残留 python-docx 默认出厂日期（2013-12-23），请刷新时间戳")
             m_auth = re.search(r"<dc:creator[^>]*>(.*?)</dc:creator>", core_xml)
             if m_auth:
                 core_author = m_auth.group(1).strip()
@@ -131,6 +139,20 @@ def verify_docx(
         has_zh_lang = 'eastAsia="zh-CN"' in doc_xml_raw
         if not has_zh_lang:
             p2.append("未声明 w:eastAsia=\"zh-CN\"，Word 打开时可能对中文表头误标英文拼写红线")
+
+        # Front-matter titles must NOT use Heading* outline styles (otherwise Word F9 pulls them into TOC)
+        bad_front_headings: List[str] = []
+        for p_el in root.findall("./w:body/w:p", NS):
+            pStyle = p_el.find("./w:pPr/w:pStyle", NS)
+            sval = pStyle.get(f"{{{NS['w']}}}val", "") if pStyle is not None else ""
+            if sval.startswith("Heading"):
+                txt_norm = re.sub(r"\s+", "", "".join(t.text or "" for t in p_el.findall(".//w:t", NS)))
+                if len(txt_norm) <= 28 and any(txt_norm == ft or txt_norm.startswith(ft) for ft in FRONT_MATTER_TITLES):
+                    bad_front_headings.append(f"{txt_norm}({sval})")
+        if bad_front_headings:
+            p1.append(
+                f"卷首非正文章节标题误用大纲样式 {bad_front_headings}，Word 按 F9 更新目录时会将其误收进目录"
+            )
 
         # Native PAGEREF check when Scoring Index exists
         has_scoring_index = "评标索引对照表" in doc_xml_raw
@@ -287,19 +309,108 @@ def verify_docx(
     }
 
 
+def _load_build_module():
+    spec = importlib.util.spec_from_file_location("bid_build_docx", SCRIPT_DIR / "build_docx.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["bid_build_docx"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def extract_cached_toc_pages(docx_path: Path) -> List[int]:
+    """读取 .docx 目录里缓存的页码：带点线引导制表位的段落，取行尾数字；没有页码的条目记 0。"""
+    with zipfile.ZipFile(docx_path) as z:
+        xml = z.read("word/document.xml").decode("utf-8")
+    cached: List[int] = []
+    for p in re.findall(r"<w:p[ >].*?</w:p>", xml, re.S):
+        if 'w:leader="dot"' not in p:
+            continue
+        txt = re.sub(r"<[^>]+>", "", p.replace("<w:tab/>", "\t"))
+        m = re.search(r"(\d+)\s*$", txt)
+        cached.append(int(m.group(1)) if m else 0)
+    return cached
+
+
+def compare_pages(cached: List[int], real: List[int]) -> List[Tuple[int, int, int]]:
+    """返回 (条目序号, 缓存页码, 真实页码) 不一致的清单；按较短的一边比对，长度差另行报告。"""
+    n = min(len(cached), len(real))
+    return [(i + 1, cached[i], real[i]) for i in range(n) if cached[i] != real[i]]
+
+
+def _collect_md_files(in_path: Path) -> List[Path]:
+    if in_path.is_file():
+        return [in_path]
+    return sorted(p for p in in_path.glob("*.md") if p.is_file() and not p.name.startswith("."))
+
+
+def verify_toc_pages(docx_path: Path, input_dir: Path, require_word: bool = False) -> Tuple[int, List[str]]:
+    """
+    目录页码独立复核：重新导出成品 PDF 并与缓存目录页码逐条比对。
+    返回 (rc, logs): 0 全部一致 / 1 存在页码偏差 / 2 无法复核。
+    """
+    logs: List[str] = []
+    md_files = _collect_md_files(input_dir)
+    if not md_files:
+        return 2, [f"[FAIL] 未在 {input_dir} 找到 Markdown 源文件，无法复核目录页码。"]
+
+    bd = _load_build_module()
+    headings = bd.collect_toc_headings(md_files)
+    cached = extract_cached_toc_pages(docx_path)
+    if not cached or not any(p > 0 for p in cached):
+        return 2, ["[FAIL] 目录里没有缓存页码（未用 --two-pass 构建？）。请先运行 build_docx.py --two-pass。"]
+    if len(cached) != len(headings):
+        logs.append(f"[WARN] 目录条目数 {len(cached)} 与正文标题数 {len(headings)} 不一致，请确认 --input-dir 与构建时相同。")
+
+    with tempfile.TemporaryDirectory(prefix="bid_toc_verify_") as td:
+        pdf = Path(td) / "verify.pdf"
+        ok, engine = bd.export_pdf_for_calibration(docx_path, pdf)
+        if not ok:
+            return 2, logs + ["[FAIL] 无法导出 PDF（本机既没有 Microsoft Word，也没有 LibreOffice）。"]
+        if require_word and "Microsoft Word" not in engine:
+            return 2, logs + [f"[FAIL] 本次排版引擎是 {engine}，不是真实 Microsoft Word，按 --require-word 视为无法复核。"]
+        _, real = bd.extract_physical_pages(pdf, [], toc_headings=headings)
+
+    if not real:
+        return 2, logs + [f"[FAIL] 已用 {engine} 导出 PDF，但没有匹配到任何正文标题，无法比对。"]
+
+    diffs = compare_pages(cached, real)
+    unmatched = [i + 1 for i, p in enumerate(real) if p == 0]
+    logs.append(f"[INFO] 排版引擎：{engine} | 目录缓存 {len(cached)} 条 | 真实匹配 {len(real)} 条 | 未匹配 {len(unmatched)} 条")
+    if "Microsoft Word" not in engine:
+        logs.append("[WARN] 本次用 LibreOffice 兜底排版，结论只代表和 LibreOffice 一致，不代表 Word 里一致。")
+    if diffs:
+        logs.append(f"[FAIL] 有 {len(diffs)} 条目录页码和真实排版不一致（条目序号 / 缓存页码 / 真实页码）：")
+        for idx, c, r in diffs[:20]:
+            title = headings[idx - 1][1] if idx - 1 < len(headings) else ""
+            logs.append(f"  - #{idx} {title[:30]}：缓存 {c} ≠ 真实 {r}")
+        return 1, logs
+    if unmatched:
+        logs.append(f"[WARN] 另有 {len(unmatched)} 条标题没在 PDF 里匹配到，未参与比对：{unmatched[:10]}")
+    logs.append(f"[PASS] 目录页码与真实排版逐条一致（{len(cached)} 条，0 处偏差）。")
+    return 0, logs
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="政企出版级标书 Word (.docx) 终验门禁脚本")
+    parser = argparse.ArgumentParser(description="政企出版级标书 Word (.docx) 终验门禁脚本（含可选目录页码独立复核）")
     parser.add_argument("--docx", required=True, help="待检查的 .docx 文件路径")
     parser.add_argument("--ssot-config", default="", help="可选：项目级 project_ssot.json 路径")
     parser.add_argument("--allow-mirror-margins", action="store_true", help="显式允许双面书籍镜像页边距")
+    parser.add_argument("--check-toc", action="store_true", help="启用目录页码独立复核（需同时传 --input-dir）")
+    parser.add_argument("--input-dir", default="", help="配合 --check-toc 使用：构建该 .docx 所用的正文目录或单个 .md")
+    parser.add_argument(
+        "--require-word",
+        action="store_true",
+        help="配合 --check-toc 使用：要求必须由真实 Microsoft Word 排版取页，否则按无法复核返回退出码 2",
+    )
     args = parser.parse_args()
 
     skill_root = Path(__file__).resolve().parent.parent
     base_rules = load_json(skill_root / "configs" / "base_forbidden_rules.json")
     ssot_cfg = load_json(Path(args.ssot_config).expanduser().resolve()) if args.ssot_config else None
+    docx_path = Path(args.docx).expanduser().resolve()
 
     res = verify_docx(
-        Path(args.docx).expanduser().resolve(),
+        docx_path,
         base_rules,
         ssot_cfg,
         allow_mirror_margins=args.allow_mirror_margins,
@@ -307,7 +418,7 @@ def main() -> int:
     m = res["metrics"]
     print("=== Word (.docx) 终验门禁报告 ===")
     print(
-        f"文件: {Path(args.docx).name}\n"
+        f"文件: {docx_path.name}\n"
         f"指标: 汉字={m.get('cjk_chars', 0):,} | 段落={m.get('paragraphs', 0)} (两端对齐:{m.get('body_justified')}) | "
         f"表格={m.get('tables', 0)} (重复表头:{m.get('tables_with_repeat_header', 0)}, 防断行:{m.get('tables_with_cant_split', 0)}, 智能列宽:{m.get('tables_with_smart_width', 0)}, ECMA合规:{m.get('tables_ecma376_ok', 0)}, 防孤行:{m.get('tables_anti_widow', 0)}) | "
         f"图片={m.get('embedded_images', 0)} | 页码={'✅' if m.get('has_footer_page_field') else '❌'} | "
@@ -321,12 +432,30 @@ def main() -> int:
             for it in items:
                 print(f"  - {it}")
 
-    if not res["p0"] and not res["p1"] and not res["p2"]:
-        print("\n✅ ALL PUBLICATION-GRADE VERIFY CHECKS PASSED!")
-        return 0
+    toc_rc = 0
+    if args.check_toc:
+        print("\n=== 目录页码独立复核 (--check-toc) ===")
+        if not args.input_dir:
+            print("[FAIL] 启用 --check-toc 时必须同时传入 --input-dir <正文目录或单个.md>。")
+            toc_rc = 2
+        else:
+            toc_rc, toc_logs = verify_toc_pages(
+                docx_path,
+                Path(args.input_dir).expanduser().resolve(),
+                require_word=args.require_word,
+            )
+            for line in toc_logs:
+                print(line)
+
     if res["p0"]:
         print(f"\n❌ VERIFY FAILED: {len(res['p0'])} P0 blocker(s).")
         return 2
+    if toc_rc != 0:
+        print(f"\n❌ TOC VERIFY FAILED (exit={toc_rc}).")
+        return toc_rc
+    if not res["p1"] and not res["p2"]:
+        print("\n✅ ALL PUBLICATION-GRADE VERIFY CHECKS PASSED!")
+        return 0
     if res["p1"]:
         print(f"\n⚠️ VERIFY PASSED WITH WARNINGS: {len(res['p1'])} P1 item(s).")
         return 0

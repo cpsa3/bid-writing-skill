@@ -30,7 +30,6 @@ NS = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 STD_RE = re.compile(
     r"\b((?:GB/T|GB|GM/T|GM|YD/T|DA/T|BMB|SJ/T|JR/T|GA/T|DB\d+/T)\s*\d+(?:\.\d+)?)\s*[-—–]\s*(\d{4})\b"
 )
-CIPHER_RE = re.compile(r"\b(?:ECDHE|ECC)[-_]SM4[-_](?:GCM|CBC)[-_]SM3\b")
 
 # Bucket 1: Hard numeric & SLA metrics grouped by category
 METRIC_BUCKETS: List[Tuple[str, re.Pattern]] = [
@@ -41,32 +40,14 @@ METRIC_BUCKETS: List[Tuple[str, re.Pattern]] = [
     ("百分比与绝对承诺 (%)", re.compile(r"(?:达标率\s*100%|100%\s*(?:达标|核对|覆盖|通过|一致)|(?:[≤≥<>]\s*)?\d+(?:\.\d+)?%)")),
 ]
 
-# Bucket 2: High-drift technical/compliance terms to track across chapters & charts
-DEFAULT_WATCH_TERMS = [
-    "MongoDB",
-    "UGCV5",
-    "KMS",
-    "TLCP",
-    "SM3-HMAC",
-    "Encrypt-then-MAC",
-    "SRI",
+# Bucket 2: Universal watch terms (domain-specific terms are loaded dynamically from --pack & ssot)
+DEFAULT_WATCH_TERMS: List[str] = [
     "JDK 17",
     "JDK 8",
-    "SW64",
     "ARM64",
     "x86_64",
-    "短信网关",
-    "短信通道",
-    "银行直连",
-    "银企直连",
-    "会计师事务所",
-    "静态口令",
-    "实现级别 3",
-    "安全可靠测评",
-    "重要可执行程序",
-    "无存储",
-    "BMB 21-2019",
-    "GB 46864-2025",
+    "KMS",
+    "SSO",
 ]
 
 TABLE_DEF_RE = re.compile(r"(?:^|\*\*)\s*(表\s*\d+[-—]\d+(?:\s*附表)?)")
@@ -83,12 +64,11 @@ CHART_REDUNDANT_RE = re.compile(
     r"(?:对照参照|参照对照|确认核实确认|核实确认核实|同步同时|同时同步|反复多次重复|必须务必|务必必须|严禁禁止|禁止严禁)"
 )
 
-# Bucket 7: Reverse-traceability & easily-confused concept patterns
+# Bucket 7: Reverse-traceability patterns (domain-specific mutex pairs come from --pack)
 ATTACH_REF_RE = re.compile(r"详见[^，。；（）\n]{0,20}(?:附件|证明|原件|证书|授权)[^，。；（）\n]{0,12}")
 INTERNAL_DOC_REF_RE = re.compile(
     r"^详见\s*(?:第\s*[（(]?[一二三四五六七八九十\d]+[）)]?\s*章|表\s*\d+[-—]\d+|图\s*\d+[-—]\d+)"
 )
-NET_DOMAIN_PAIR = ("政务内网", "电子政务外网")
 EXTERNAL_ROLE_TERMS = ("监理", "代建单位", "总承包方")
 
 
@@ -163,11 +143,26 @@ def build_fact_matrix(
     ssot_cfg: Optional[Dict[str, Any]],
     extra_watch: List[str],
     rfp_text: Optional[str] = None,
+    pack_cfg: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
+    fm_rules = (pack_cfg or {}).get("fact_matrix_rules", {})
     watch_terms = list(DEFAULT_WATCH_TERMS)
+    for t in fm_rules.get("watch_terms", []):
+        if t and t not in watch_terms:
+            watch_terms.append(t)
+    if ssot_cfg:
+        for t in ssot_cfg.get("business_anchors", {}).get("required_terms", []):
+            if t and t not in watch_terms:
+                watch_terms.append(t)
     for t in extra_watch:
         if t and t not in watch_terms:
             watch_terms.append(t)
+
+    cipher_pat = fm_rules.get("cipher_suite_regex", "")
+    cipher_re = re.compile(cipher_pat) if cipher_pat else None
+    cipher_label = fm_rules.get("cipher_suite_label", "加密套件")
+    partial_cov_stds = set(fm_rules.get("partial_coverage_standards", []))
+    mutex_pairs = fm_rules.get("mutually_exclusive_pairs", [])
 
     # Structures
     std_matrix: Dict[str, Dict[str, int]] = defaultdict(lambda: defaultdict(int))
@@ -184,7 +179,12 @@ def build_fact_matrix(
     chart_fingerprints: List[Dict[str, Any]] = []
     chart_lint_signals: List[str] = []
     dangling_attachments: List[Dict[str, str]] = []
-    entity_counts: Dict[str, Dict[str, int]] = {t: defaultdict(int) for t in (*NET_DOMAIN_PAIR, *EXTERNAL_ROLE_TERMS)}
+    tracked_entities: List[str] = list(EXTERNAL_ROLE_TERMS)
+    for mp in mutex_pairs:
+        for t in mp.get("terms", []):
+            if t and t not in tracked_entities:
+                tracked_entities.append(t)
+    entity_counts: Dict[str, Dict[str, int]] = {t: defaultdict(int) for t in tracked_entities}
 
     sources_order: List[str] = [fp.name for fp in md_files]
 
@@ -225,12 +225,13 @@ def build_fact_matrix(
             if FORMAT_CLAIM_RE.search(s) and any(k in s for k in ("封面", "左上角", "三号黑体", "不加方框", "编制日期")):
                 format_claims.append((fname, ln, s[:130]))
 
-            # Standards & cipher suites
+            # Standards & cipher suites (pack-driven)
             for ms in STD_RE.finditer(s):
                 code = re.sub(r"\s+", " ", f"{ms.group(1).upper()}-{ms.group(2)}")
                 std_matrix[code][fname] += 1
-            for mc in CIPHER_RE.finditer(s):
-                cipher_variants[mc.group(0)].add(f"{fname}:L{ln}")
+            if cipher_re:
+                for mc in cipher_re.finditer(s):
+                    cipher_variants[mc.group(0)].add(f"{fname}:L{ln}")
 
             # Watch terms
             for wt in watch_terms:
@@ -267,8 +268,9 @@ def build_fact_matrix(
                     code = re.sub(r"\s+", " ", f"{ms.group(1).upper()}-{ms.group(2)}")
                     std_matrix[code]["CHARTS"] += 1
                     stds.add(code)
-                for mc in CIPHER_RE.finditer(vis):
-                    cipher_variants[mc.group(0)].add(f"{hkey}:L{ln}")
+                if cipher_re:
+                    for mc in cipher_re.finditer(vis):
+                        cipher_variants[mc.group(0)].add(f"{hkey}:L{ln}")
                 for wt in watch_terms:
                     if wt.lower() in vis.lower():
                         term_matrix[wt]["CHARTS"] += 1
@@ -329,24 +331,24 @@ def build_fact_matrix(
     # Auto-detected cross-chapter signals (high-value mechanical alerts)
     auto_signals: List[str] = []
 
-    # 1) Cipher hyphen vs underscore conflict
+    # 1) Cipher hyphen vs underscore conflict (pack-driven)
     has_hyphen_cipher = any("-" in c for c in cipher_variants)
     has_under_cipher = any("_" in c for c in cipher_variants)
     if has_hyphen_cipher and has_under_cipher:
         auto_signals.append(
-            f"[格式冲突] 国密 TLCP 加密套件存在连字符与下划线混用：{sorted(cipher_variants.keys())}"
+            f"[格式冲突] {cipher_label}存在连字符与下划线混用：{sorted(cipher_variants.keys())}"
         )
 
     # 2) Broken table/figure references
     if broken_refs:
         auto_signals.append(f"[悬空引用] 检出 {len(broken_refs)} 处未定义的表/图交叉引用（详见桶 3）")
 
-    # 3) Partial-chapter-only standards (e.g. GB 46864-2025 appearing in only 1 chapter)
-    if len(md_files) >= 3:
+    # 3) Partial-chapter-only standards (pack-driven)
+    if len(md_files) >= 3 and partial_cov_stds:
         for code, fmap in sorted(std_matrix.items()):
             md_only = [k for k in fmap if k != "CHARTS"]
-            if code in {"GB 46864-2025", "BMB 21-2019"} and 0 < len(md_only) < 2:
-                auto_signals.append(f"[跨章覆盖差异] 标准 `{code}` 仅出现在 {md_only}，请核查其余涉密/清理章节是否口径对齐")
+            if code in partial_cov_stds and 0 < len(md_only) < 2:
+                auto_signals.append(f"[跨章覆盖差异] 标准 `{code}` 仅出现在 {md_only}，请核查其余相关章节是否口径对齐")
 
     # 4) Absolute 100% rate warning
     for h in metric_hits.get("百分比与绝对承诺 (%)", []):
@@ -381,13 +383,16 @@ def build_fact_matrix(
     # 7) Bucket 6 chart literal lint signals
     auto_signals.extend(chart_lint_signals)
 
-    # 8) Bucket 7 reverse-traceability & network domain mix signals
-    net_in = sum(entity_counts["政务内网"].values())
-    net_out = sum(entity_counts["电子政务外网"].values())
-    if net_in > 0 and net_out > 0:
-        auto_signals.append(
-            f"[NET_DOMAIN_MIX] 全书同时出现「政务内网」（{net_in} 次）与「电子政务外网」（{net_out} 次），请核对招标网络域口径防混用"
-        )
+    # 8) Bucket 7 reverse-traceability & pack-driven mutually-exclusive domain signals
+    for mp in mutex_pairs:
+        terms = mp.get("terms", [])
+        if len(terms) >= 2:
+            c0 = sum(entity_counts[terms[0]].values())
+            c1 = sum(entity_counts[terms[1]].values())
+            if c0 > 0 and c1 > 0:
+                code = mp.get("code", "TERM_MIX")
+                tpl = mp.get("message", "全书同时出现「{t0}」（{c0} 次）与「{t1}」（{c1} 次），请核对口径防混用")
+                auto_signals.append(f"[{code}] " + tpl.format(t0=terms[0], t1=terms[1], c0=c0, c1=c1))
     rfp_entity_counts: Dict[str, Optional[int]] = {
         et: (rfp_text.count(et) if rfp_text is not None else None) for et in entity_counts
     }
@@ -400,6 +405,7 @@ def build_fact_matrix(
 
     return {
         "sources": sources_order,
+        "cipher_label": cipher_label,
         "auto_signals": auto_signals,
         "metric_hits": metric_hits,
         "std_matrix": {k: dict(v) for k, v in sorted(std_matrix.items())},
@@ -489,7 +495,7 @@ def render_markdown(data: Dict[str, Any]) -> str:
             lines.append("| " + " | ".join(row) + " |")
 
     if data["cipher_variants"]:
-        lines.extend(["", "### 附：国密 TLCP 套件写法核验", ""])
+        lines.extend(["", f"### 附：{data.get('cipher_label', '加密套件')}写法核验", ""])
         for c, locs in data["cipher_variants"].items():
             lines.append(f"- `{c}`：{', '.join(locs[:8])}")
 
@@ -605,11 +611,21 @@ def main() -> int:
     parser.add_argument("--charts-html-dir", default="", help="可选：配图 HTML/SVG 源码目录")
     parser.add_argument("--docx", action="append", default=[], help="可选：待核验封面的 .docx 路径（可多次传入）")
     parser.add_argument("--ssot-config", default="", help="可选：项目级 project_ssot.json 路径")
+    parser.add_argument("--pack", default="none", help="可选行业扩展包名（默认 none 纯通用模式；信创项目传 xinchuang）")
     parser.add_argument("--rfp-md", default="", help="可选：Stage 0 extract_rfp.py 产出的招标原文核对骨架 Markdown 或招标纯文本（反向溯源比对）")
     parser.add_argument("--watch-terms", default="", help="可选：额外逗号分隔的高漂移关注词")
     parser.add_argument("--out-md", required=True, help="输出 Markdown 指纹对账表路径")
     parser.add_argument("--out-json", default="", help="可选：输出 JSON 结构化结果路径")
     args = parser.parse_args()
+
+    skill_root = Path(__file__).resolve().parent.parent
+    pack_cfg = None
+    if args.pack and args.pack.lower() != "none":
+        pack_path = skill_root / "configs" / "packs" / f"{args.pack}.json"
+        if not pack_path.is_file():
+            print(f"[ERROR] Industry pack not found: {pack_path}", file=sys.stderr)
+            return 1
+        pack_cfg = json.loads(pack_path.read_text(encoding="utf-8"))
 
     in_path = Path(args.input_dir).expanduser().resolve()
     md_files = [in_path] if in_path.is_file() else sorted(
@@ -625,7 +641,7 @@ def main() -> int:
     rfp_text = Path(args.rfp_md).expanduser().resolve().read_text(encoding="utf-8", errors="ignore") if args.rfp_md else None
     extra_watch = [w.strip() for w in args.watch_terms.split(",") if w.strip()]
 
-    data = build_fact_matrix(md_files, charts_dir, docx_paths, ssot_cfg, extra_watch, rfp_text=rfp_text)
+    data = build_fact_matrix(md_files, charts_dir, docx_paths, ssot_cfg, extra_watch, rfp_text=rfp_text, pack_cfg=pack_cfg)
     md_out = Path(args.out_md).expanduser().resolve()
     md_out.parent.mkdir(parents=True, exist_ok=True)
     md_out.write_text(render_markdown(data), encoding="utf-8")

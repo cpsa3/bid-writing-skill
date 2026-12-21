@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
 """
-bid-writing-skill V2.3 end-to-end smoke test & open-source privacy gate.
+bid-writing-skill v1.0 end-to-end smoke test & open-source privacy gate.
 
 Verifies:
 1. scripts/extract_rfp.py: deterministic ★/metric/score extraction & exact feature table row count.
 2. scripts/bid_quality_check.py:
-   - Passes 0 P0/P1/P2 on examples/minimal-demo/ (prose + --charts-html-dir).
-   - Catches intentional P0 ★-clause conditional trap, P0 abolished standard (GM/T 0054-2018),
-     P1 open-source/offline traps (XXL-JOB, MapboxGL), P1 Shenwei dual-arch without SW64,
-     prose & chart domain_forbidden_terms, and P2 semantic duplication.
+   - Passes 0 P0/P1/P2 on examples/minimal-demo/ (prose + --charts-html-dir, both default --pack none & --pack xinchuang).
+   - Proves decoupling: default --pack none does NOT fire xinchuang-only rules (XXL-JOB/MapboxGL/SW64), while --pack xinchuang catches them alongside universal P0/P1/P2 traps.
 3. scripts/build_docx.py + scripts/verify_docx.py:
-   - --cover-mode chapter: NO blank 法定代表人 signature row, NO 正本/副本 box, NO updateFields/dirty popup, enriched single-chapter scoring index, PASS verify_docx.
-   - --cover-mode merged: HAS 正本/副本, 法定代表人, bid_date, PAGEREF scoring index, NO updateFields/dirty popup, embedded image, PASS verify_docx.
-   - Classified cover: renders 机密★长期 directly WITHOUT "密级：" prefix and PASS verify_docx.
-4. scripts/verify_toc_pages.py: negative case (no cached page numbers -> rc=2), compare logic, and (when soffice exists) a calibrated docx with 0 mismatches.
-5. Open-source privacy scan: 0 local user paths, personal phones/emails, private IPs, or optional BID_PRIVACY_BLOCKLIST leaks across repo text files.
+   - --cover-mode chapter / merged / classified cover checks, zero updateFields/dirty popup, non-Heading1 front-matter, refreshed core timestamp.
+   - Negative XML checks: verify_docx.py catches injected 2013-12-23 phantom date and Heading1 front-matter title.
+4. scripts/verify_docx.py --check-toc: negative case (no cached page numbers -> rc=2), compare logic, and (when soffice exists) a calibrated docx with 0 mismatches.
+5. scripts/extract_fact_matrix.py: proves default --pack none vs --pack xinchuang decoupling across Buckets 1-7.
+6. Open-source privacy scan: 0 local user paths, personal phones/emails, private IPs, or optional BID_PRIVACY_BLOCKLIST leaks across repo text files.
 """
 
 import importlib.util
@@ -253,7 +251,32 @@ def test_quality_check(td: Path) -> None:
         f["severity"] == "P0" and "达标率 100%" in f["message"]
         for f in findings
     ), f"Expected P0 finding for 达标率 100%; got {findings}"
-    print(f"[PASS] 3/7 bid_quality_check.py (negative traps) -> {out_bad.strip()} | caught={sorted(expected_cats)}")
+
+    # C. Decoupling proof: default (--pack none) must NOT trigger xinchuang-only findings (XXL-JOB/MapboxGL/SW64)
+    bad_none_json = td / "bad_quality_none.json"
+    rc_none, _, _ = run_cmd(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "bid_quality_check.py"),
+            "--input-dir",
+            str(bad_md_dir),
+            "--charts-html-dir",
+            str(bad_html_dir),
+            "--ssot-config",
+            str(DEMO_DIR / "ssot.json"),
+            "--out-json",
+            str(bad_none_json),
+        ]
+    )
+    assert rc_none == 2, f"Expected rc=2 for universal P0 traps under default --pack none, got {rc_none}"
+    none_cats = {f["category"] for f in json.loads(bad_none_json.read_text(encoding="utf-8"))["findings"]}
+    assert "行业高危词(xinchuang)" not in none_cats and "多架构口径缺漏" not in none_cats, (
+        f"Default --pack none must NOT leak xinchuang rules; got {none_cats}"
+    )
+    assert "★条款附加条件风险" in none_cats and "国标年份真值异常" in none_cats, (
+        f"Default --pack none must still catch universal P0 rules; got {none_cats}"
+    )
+    print(f"[PASS] 3/7 bid_quality_check.py (negative traps + pack decoupling) -> {out_bad.strip()} | caught={sorted(expected_cats)}")
 
 
 def prepare_charts(td: Path, py_docx: List[str]) -> Path:
@@ -452,8 +475,42 @@ def test_build_and_verify_docx(td: Path) -> None:
         f"verify_docx classified failed:\n{out_vcls}\n{err_vcls}"
     )
 
+    # D. Negative XML regression test: verify_docx.py must catch 2013-12-23 phantom date & Heading1 front-matter
+    dirty_docx = td / "dirty_meta_front.docx"
+    with zipfile.ZipFile(mg_docx, "r") as zin, zipfile.ZipFile(dirty_docx, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data_b = zin.read(item.filename)
+            if item.filename == "docProps/core.xml":
+                s_core = data_b.decode("utf-8", errors="ignore")
+                s_core = re.sub(r"20\d\d-\d\d-\d\dT", "2013-12-23T", s_core, count=1)
+                data_b = s_core.encode("utf-8")
+            elif item.filename == "word/document.xml":
+                s_doc = data_b.decode("utf-8", errors="ignore")
+                # Force the exact 评标索引对照表 paragraph to use Heading1
+                def _inject_h1(m: re.Match) -> str:
+                    seg = m.group(0)
+                    if "<w:pPr>" in seg:
+                        return seg.replace("<w:pPr>", '<w:pPr><w:pStyle w:val="Heading1"/>', 1)
+                    return re.sub(r"^(<w:p\b[^>]*>)", r'\1<w:pPr><w:pStyle w:val="Heading1"/></w:pPr>', seg, count=1)
+
+                s_doc = re.sub(
+                    r"<w:p\b[^>]*>(?:(?!</w:p>).)*?评标索引对照表(?:(?!</w:p>).)*?</w:p>",
+                    _inject_h1,
+                    s_doc,
+                    count=1,
+                    flags=re.S,
+                )
+                data_b = s_doc.encode("utf-8")
+            zout.writestr(item, data_b)
+    rc_vd, out_vd, err_vd = run_cmd(
+        py_docx + [str(SCRIPTS_DIR / "verify_docx.py"), "--docx", str(dirty_docx), "--ssot-config", str(DEMO_DIR / "ssot.json")]
+    )
+    assert rc_vd == 0 and "2013-12-23" in out_vd and "误用大纲样式" in out_vd, (
+        f"verify_docx must catch 2013-12-23 phantom date & Heading1 front-matter:\n{out_vd}\n{err_vd}"
+    )
+
     print(
-        f"[PASS] 4/7 build_docx.py + verify_docx.py (chapter + merged + top-left 16pt 机密★长期, zero-popup, images={len(mg_media)})"
+        f"[PASS] 4/7 build_docx.py + verify_docx.py (chapter + merged + top-left 16pt 机密★长期 + XML guards, zero-popup, images={len(mg_media)})"
     )
     return cls_docx
 
@@ -492,6 +549,7 @@ def test_extract_fact_matrix(td: Path, cls_docx: Path) -> None:
     )
     out_md = td / "fact_matrix.md"
     out_js = td / "fact_matrix.json"
+    # A. With --pack xinchuang: fires both universal & xinchuang signals (TLCP hyphen/underscore + NET_DOMAIN_MIX)
     rc, out, err = run_cmd(
         [
             sys.executable,
@@ -504,6 +562,8 @@ def test_extract_fact_matrix(td: Path, cls_docx: Path) -> None:
             str(cls_docx),
             "--rfp-md",
             str(rfp_md),
+            "--pack",
+            "xinchuang",
             "--out-md",
             str(out_md),
             "--out-json",
@@ -541,37 +601,75 @@ def test_extract_fact_matrix(td: Path, cls_docx: Path) -> None:
     assert any("5 场" in cf["numbers"] for cf in fm_data["chart_fingerprints"]), (
         f"Expected chart fingerprint to capture '5 场', got: {fm_data['chart_fingerprints']}"
     )
-    print(f"[PASS] 6/7 extract_fact_matrix.py (Buckets 1-7) -> {out.splitlines()[0]}")
+
+    # B. Default (--pack none): must NOT fire xinchuang-only signals while keeping all universal signals
+    out_md_none = td / "fact_matrix_none.md"
+    out_js_none = td / "fact_matrix_none.json"
+    rc_n, out_n, err_n = run_cmd(
+        [
+            sys.executable,
+            str(SCRIPTS_DIR / "extract_fact_matrix.py"),
+            "--input-dir",
+            str(fm_dir),
+            "--charts-html-dir",
+            str(fm_charts),
+            "--docx",
+            str(cls_docx),
+            "--rfp-md",
+            str(rfp_md),
+            "--out-md",
+            str(out_md_none),
+            "--out-json",
+            str(out_js_none),
+        ]
+    )
+    assert rc_n == 0, f"extract_fact_matrix.py (--pack none) failed: {out_n}\n{err_n}"
+    sigs_n = "\n".join(json.loads(out_js_none.read_text(encoding="utf-8"))["auto_signals"])
+    assert "NET_DOMAIN_MIX" not in sigs_n and "连字符与下划线混用" not in sigs_n, (
+        f"Default --pack none must NOT fire xinchuang signals; got: {sigs_n}"
+    )
+    assert "CHART_DUP_STEP_NUM" in sigs_n and "RFP_ZERO_HIT_ROLE" in sigs_n and "悬空引用" in sigs_n, (
+        f"Default --pack none must keep universal signals; got: {sigs_n}"
+    )
+    print(f"[PASS] 6/7 extract_fact_matrix.py (Buckets 1-7 + pack decoupling) -> {out.splitlines()[0]}")
 
 
 def test_toc_page_verifier(td: Path, cls_docx: Path) -> None:
-    """verify_toc_pages.py：未做页码校准的成品必须报“无法复核”(rc=2)；若本机有排版引擎，校准后的成品必须 0 偏差。"""
+    """verify_docx.py --check-toc：未做页码校准的成品必须报“无法复核”(rc=2)；若本机有排版引擎，校准后的成品必须 0 偏差。"""
     py_docx = resolve_docx_python()
     chapter_md = DEMO_DIR / "chapters" / "01-总体实施方案.md"
 
     # A. 负例：普通构建（无 --two-pass）目录没有缓存页码 -> rc=2
     rc_neg, out_neg, err_neg = run_cmd(
-        py_docx + [str(SCRIPTS_DIR / "verify_toc_pages.py"), "--docx", str(cls_docx), "--input-dir", str(chapter_md)]
+        py_docx
+        + [
+            str(SCRIPTS_DIR / "verify_docx.py"),
+            "--docx",
+            str(cls_docx),
+            "--check-toc",
+            "--input-dir",
+            str(chapter_md),
+        ]
     )
-    assert rc_neg == 2 and "没有缓存页码" in out_neg, f"verify_toc_pages negative case failed (rc={rc_neg}):\n{out_neg}\n{err_neg}"
+    assert rc_neg == 2 and "没有缓存页码" in out_neg, (
+        f"verify_docx --check-toc negative case failed (rc={rc_neg}):\n{out_neg}\n{err_neg}"
+    )
 
     # B. 纯函数：比对逻辑
-    spec = importlib.util.spec_from_file_location("vtp", SCRIPTS_DIR / "verify_toc_pages.py")
-    vtp = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(vtp)
-    assert vtp.compare_pages([1, 5, 9], [1, 5, 9]) == []
-    assert vtp.compare_pages([1, 5, 9], [1, 6, 9]) == [(2, 5, 6)]
+    spec = importlib.util.spec_from_file_location("vd_mod", SCRIPTS_DIR / "verify_docx.py")
+    vd_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vd_mod)
+    assert vd_mod.compare_pages([1, 5, 9], [1, 5, 9]) == []
+    assert vd_mod.compare_pages([1, 5, 9], [1, 6, 9]) == [(2, 5, 6)]
 
     # C. 正例：用 LibreOffice 强制同引擎构建+复核（Word 不参与，保证冒烟测试无 GUI 依赖）；无 soffice 则跳过
     soffice = shutil.which("soffice") or os.environ.get("SOFFICE_BIN", "")
     if not (soffice and Path(soffice).is_file()):
-        print("[PASS] 5/7 verify_toc_pages.py (negative + compare logic; positive case SKIPPED: no soffice)")
+        print("[PASS] 5/7 verify_docx.py --check-toc (negative + compare logic; positive case SKIPPED: no soffice)")
         return
     env = dict(os.environ, BID_FORCE_SOFFICE="1")
     out_docx = td / "toc_calibrated.docx"
     ssot = DEMO_DIR / "ssot.json"
-    charts_dir = td / "charts_toc"
-    charts_dir.mkdir(exist_ok=True)
     proc = subprocess.run(
         py_docx
         + [
@@ -581,14 +679,26 @@ def test_toc_page_verifier(td: Path, cls_docx: Path) -> None:
         cwd=str(SKILL_ROOT), env=env, capture_output=True, text=True,
     )
     if proc.returncode != 0 or "Two-pass calibration applied" not in proc.stdout:
-        print("[PASS] 5/7 verify_toc_pages.py (negative + compare logic; positive case SKIPPED: two-pass engine unavailable)")
+        print("[PASS] 5/7 verify_docx.py --check-toc (negative + compare logic; positive case SKIPPED: two-pass engine unavailable)")
         return
     proc_v = subprocess.run(
-        py_docx + [str(SCRIPTS_DIR / "verify_toc_pages.py"), "--docx", str(out_docx), "--input-dir", str(chapter_md)],
+        py_docx
+        + [
+            str(SCRIPTS_DIR / "verify_docx.py"),
+            "--docx",
+            str(out_docx),
+            "--ssot-config",
+            str(ssot),
+            "--check-toc",
+            "--input-dir",
+            str(chapter_md),
+        ],
         cwd=str(SKILL_ROOT), env=env, capture_output=True, text=True,
     )
-    assert proc_v.returncode == 0 and "[PASS]" in proc_v.stdout, f"verify_toc_pages positive case failed:\n{proc_v.stdout}\n{proc_v.stderr}"
-    print("[PASS] 5/7 verify_toc_pages.py (negative + compare logic + calibrated docx 0 mismatches)")
+    assert proc_v.returncode == 0 and "[PASS]" in proc_v.stdout, (
+        f"verify_docx --check-toc positive case failed:\n{proc_v.stdout}\n{proc_v.stderr}"
+    )
+    print("[PASS] 5/7 verify_docx.py --check-toc (negative + compare logic + calibrated docx 0 mismatches)")
 
 
 def test_open_source_privacy_scan() -> None:

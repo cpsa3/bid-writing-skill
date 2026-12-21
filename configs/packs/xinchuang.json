@@ -119,5 +119,33 @@
     "达梦", "人大金仓", "KingbaseES", "瀚高", "GaussDB",
     "东方通", "TongWeb", "宝兰德", "金蝶",
     "SM2", "SM3", "SM4", "TLCP", "GB/T 39786", "等保", "密评", "OFD"
-  ]
+  ],
+  "cross_file_consistency_rules": [
+    {
+      "category": "多架构口径缺漏",
+      "severity": "P1",
+      "require_all_terms": ["申威", "双架构"],
+      "missing_term": "SW64",
+      "message": "正文宣称兼容申威芯片但仅写“双架构”且未覆盖申威 SW64 指令集架构，建议升级为多架构（ARM64/x86_64/SW64）"
+    }
+  ],
+  "fact_matrix_rules": {
+    "watch_terms": [
+      "MongoDB", "UGCV5", "KMS", "TLCP", "SM3-HMAC", "Encrypt-then-MAC",
+      "SRI", "JDK 17", "JDK 8", "SW64", "ARM64", "x86_64",
+      "短信网关", "短信通道", "银行直连", "银企直连", "静态口令",
+      "实现级别 3", "安全可靠测评", "重要可执行程序", "无存储",
+      "BMB 21-2019", "GB 46864-2025"
+    ],
+    "cipher_suite_regex": "\\b(?:ECDHE|ECC)[-_]SM4[-_](?:GCM|CBC)[-_]SM3\\b",
+    "cipher_suite_label": "国密 TLCP 加密套件",
+    "partial_coverage_standards": ["GB 46864-2025", "BMB 21-2019"],
+    "mutually_exclusive_pairs": [
+      {
+        "code": "NET_DOMAIN_MIX",
+        "terms": ["政务内网", "电子政务外网"],
+        "message": "全书同时出现「政务内网」（{c0} 次）与「电子政务外网」（{c1} 次），请核对招标网络域口径防混用"
+      }
+    ]
+  }
 }

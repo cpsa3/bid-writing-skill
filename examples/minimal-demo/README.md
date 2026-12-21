@@ -1,6 +1,6 @@
 # 最小可运行脱敏示例（`minimal-demo`）
 
-本目录提供一套完全匿名化的 2 章节标书示例（`DEMO-2026-001`），供开源用户在 **30 秒内**跑通 `bid-writing-skill` V2.0 的双源质检、高清出图、合订/单章精排 Word 构建与终验门禁全流程。
+本目录提供一套完全匿名化的 2 章节标书示例（`DEMO-2026-001`），供开源用户在 **30 秒内**跑通 `bid-writing-skill` v1.0 的双源质检、高清出图、合订/单章精排 Word 构建与一体化终验门禁全流程。
 
 ## 文件说明
 
@@ -42,8 +42,10 @@ python3 scripts/build_docx.py \
   --out-docx out/minimal_ch01.docx \
   --mode final --cover-mode chapter --two-pass
 
-# 5. 运行 Word 终验门禁
+# 5. 运行 Word 一体化终验门禁（含 --check-toc 目录页码独立复核）
 python3 scripts/verify_docx.py \
   --docx out/minimal_merged.docx \
-  --ssot-config examples/minimal-demo/ssot.json
+  --ssot-config examples/minimal-demo/ssot.json \
+  --check-toc \
+  --input-dir examples/minimal-demo/chapters
 ```

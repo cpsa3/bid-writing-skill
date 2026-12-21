@@ -521,16 +521,22 @@ def run_audit(
                                 vis,
                             )
 
-    # 6.6) Cross-file Shenwei SW64 consistency check
-    all_md_joined = "\n".join(fp.read_text(encoding="utf-8", errors="ignore") for fp in files)
-    if "申威" in all_md_joined and "双架构" in all_md_joined and "SW64" not in all_md_joined.upper():
-        add_finding(
-            "P1",
-            "多架构口径缺漏",
-            "GLOBAL",
-            0,
-            "正文宣称兼容申威芯片但仅写“双架构”且未覆盖申威 SW64 指令集架构，建议升级为多架构（ARM64/x86_64/SW64）",
-        )
+    # 6.6) Pack-driven cross-file consistency rules (zero domain hardcoding in core)
+    if pack_cfg and pack_cfg.get("cross_file_consistency_rules"):
+        all_md_joined = "\n".join(fp.read_text(encoding="utf-8", errors="ignore") for fp in files)
+        all_md_upper = all_md_joined.upper()
+        for rule in pack_cfg["cross_file_consistency_rules"]:
+            req_terms = rule.get("require_all_terms", [])
+            missing_term = rule.get("missing_term", "")
+            if req_terms and all(t.upper() in all_md_upper for t in req_terms):
+                if missing_term and missing_term.upper() not in all_md_upper:
+                    add_finding(
+                        rule.get("severity", "P1"),
+                        rule.get("category", f"跨文件口径缺漏({pack_cfg.get('pack_name', 'pack')})"),
+                        "GLOBAL",
+                        0,
+                        rule.get("message", f"跨文件缺少必要配套口径「{missing_term}」"),
+                    )
 
     sev_counts = {"P0": 0, "P1": 0, "P2": 0}
     for f in findings:
@@ -744,7 +750,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="标书 9 合 1 确定性质量与合规体检脚本")
     parser.add_argument("--input-dir", required=True, help="标书 Markdown 章节目录或单个 .md 文件")
     parser.add_argument("--ssot-config", default="", help="可选：项目级 project_ssot.json 路径")
-    parser.add_argument("--pack", default="xinchuang", help="行业扩展包名（默认 xinchuang，填 none 禁用）")
+    parser.add_argument("--pack", default="none", help="可选行业扩展包名（默认 none 纯通用模式；信创项目传 xinchuang）")
     parser.add_argument("--compare-dir", default="", help="可选：历史标书 MD 目录，用于跨标防串标相似度比对")
     parser.add_argument("--charts-html-dir", default="", help="可选：配图 HTML/SVG 源码目录，同步扫描图内脏词、行业禁词、假国标与暗标泄密")
     parser.add_argument("--out-md", default="", help="输出 Markdown 体检报告路径")
